@@ -1,0 +1,44 @@
+const MONEY_PATTERN = /^-?\d+(?:\.\d+)?$/;
+
+/**
+ * Formats a decimal money string (e.g. "1500.00") using string operations only.
+ * Never uses parseFloat, Number, or floating-point math.
+ */
+export function formatMoney(amount: string | null | undefined, currency = 'ETB'): string {
+  if (!amount) {
+    return '—';
+  }
+  const trimmed = amount.trim();
+  if (!MONEY_PATTERN.test(trimmed)) {
+    return currency ? `${trimmed} ${currency}` : trimmed;
+  }
+
+  const isNegative = trimmed.startsWith('-');
+  const unsigned = isNegative ? trimmed.slice(1) : trimmed;
+  const [rawInt = '0', rawFrac = ''] = unsigned.split('.');
+
+  const normalizedInt = rawInt.replace(/^0+(?=\d)/, '') || '0';
+  const withCommas = normalizedInt.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const frac = (rawFrac + '00').slice(0, 2);
+  const formatted = `${isNegative ? '-' : ''}${withCommas}.${frac}`;
+
+  return currency ? `${formatted} ${currency}` : formatted;
+}
+
+/**
+ * Checks whether an input string matches the wire money format (`"1500.00"` or `"1500"`).
+ */
+export function isValidMoneyInput(value: string): boolean {
+  return /^\d+(\.\d{1,2})?$/.test(value.trim());
+}
+
+/**
+ * String-safe positivity check (`> 0`) without Number/parseFloat.
+ */
+export function isPositiveMoneyString(value: string): boolean {
+  const trimmed = value.trim();
+  if (!isValidMoneyInput(trimmed)) {
+    return false;
+  }
+  return /[1-9]/.test(trimmed);
+}

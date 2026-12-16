@@ -1,0 +1,268 @@
+import { z } from 'zod';
+import {
+  AI_STATUSES,
+  ANNOUNCEMENT_TYPES,
+  LANGUAGES,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+  ROLES,
+  USER_STATUSES,
+} from '../enums';
+import type { paths } from './openapi.types';
+
+// OpenAPI type references where schemas exist in contract/openapi.json
+export type OpenApiLoginResponse =
+  paths['/api/v1/auth/login']['post']['responses']['200']['content']['application/json'];
+export type OpenApiAuthUser =
+  paths['/api/v1/auth/me']['get']['responses']['200']['content']['application/json'];
+export type OpenApiApprovePaymentResponse =
+  paths['/api/v1/admin/payments/{id}/approve']['post']['responses']['200']['content']['application/json'];
+export type OpenApiAnnouncement =
+  paths['/api/v1/announcements']['post']['responses']['201']['content']['application/json'];
+
+// ---------------------------------------------------------------- Error envelope
+export const ApiErrorDetailSchema = z.object({
+  field: z.string(),
+  issue: z.string(),
+});
+
+export const ApiErrorBodySchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    details: z.array(ApiErrorDetailSchema).optional(),
+  }),
+});
+export type ApiErrorBody = z.infer<typeof ApiErrorBodySchema>;
+
+// ---------------------------------------------------------------- Auth
+export const CondoRefSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  code: z.string(),
+});
+
+export const UnitRefSchema = z.object({
+  id: z.string().uuid(),
+  label: z.string(),
+});
+
+export const AuthUserSchema = z.object({
+  id: z.string().uuid(),
+  fullName: z.string(),
+  roles: z.array(z.enum(ROLES)),
+  preferredLanguage: z.enum(LANGUAGES),
+  status: z.enum(USER_STATUSES),
+  mustChangePassword: z.boolean(),
+  condo: CondoRefSchema.nullable(),
+  unit: UnitRefSchema.nullable(),
+});
+export type AuthUser = z.infer<typeof AuthUserSchema>;
+
+export const LoginResponseSchema = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+  expiresIn: z.number().int().positive(),
+  mustChangePassword: z.boolean(),
+  user: AuthUserSchema,
+});
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+
+// ---------------------------------------------------------------- Payments (9a)
+// Note: GET /admin/payments was [] in api-samples.json; shape reflects Appendix C + Contract 9.2
+export const AdminPaymentPayerUnitSchema = z.object({
+  unitNo: z.string(),
+  floorNo: z.number().int().optional(),
+  block: z.object({ name: z.string() }).optional(),
+});
+
+export const AdminPaymentPayerSchema = z.object({
+  fullName: z.string(),
+  unit: AdminPaymentPayerUnitSchema.nullable().optional(),
+});
+
+export const AdminPaymentItemSchema = z.object({
+  id: z.string().uuid(),
+  userId: z.string().uuid().optional(),
+  referenceNumber: z.string(),
+  amount: z.string(),
+  method: z.enum(PAYMENT_METHODS),
+  status: z.enum(PAYMENT_STATUSES),
+  receiptUrl: z.string().nullable().optional(),
+  rejectionReason: z.string().nullable().optional(),
+  approvedAt: z.string().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string().optional(),
+  payer: AdminPaymentPayerSchema.optional(),
+});
+export type AdminPaymentItem = z.infer<typeof AdminPaymentItemSchema>;
+
+export const PaymentAllocationSchema = z.object({
+  chargeId: z.string().uuid(),
+  amount: z.string(),
+});
+export type PaymentAllocation = z.infer<typeof PaymentAllocationSchema>;
+
+export const ApprovePaymentResponseSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(PAYMENT_STATUSES),
+  referenceNumber: z.string(),
+  amount: z.string(),
+  method: z.enum(PAYMENT_METHODS),
+  createdAt: z.string(),
+  approvedAt: z.string().nullable(),
+  allocations: z.array(PaymentAllocationSchema),
+  remainingBalance: z.string(),
+});
+export type ApprovePaymentResponse = z.infer<typeof ApprovePaymentResponseSchema>;
+
+export const RejectPaymentResponseSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(PAYMENT_STATUSES),
+  rejectionReason: z.string().nullable().optional(),
+  approvedAt: z.string().nullable().optional(),
+});
+export type RejectPaymentResponse = z.infer<typeof RejectPaymentResponseSchema>;
+
+export const CashPaymentResponseSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(PAYMENT_STATUSES),
+  referenceNumber: z.string(),
+  amount: z.string(),
+  method: z.enum(PAYMENT_METHODS),
+  approvedAt: z.string().nullable().optional(),
+  createdAt: z.string(),
+});
+export type CashPaymentResponse = z.infer<typeof CashPaymentResponseSchema>;
+
+// ---------------------------------------------------------------- Residents (9b)
+// Security rule (Appendix B + C Step 4 update): keep frontIdUrl & backIdUrl for display
+// via blob fetch (never logged or stored in browser storage); whitelist UI-needed fields
+// and strip passwordHash, faydaIdHash, faydaIdEncrypted, createdById, deletedAt at boundary.
+export const ResidentUnitSchema = z.object({
+  id: z.string().uuid(),
+  floorNo: z.number().int(),
+  unitNo: z.string(),
+  block: z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+    floors: z.number().int(),
+  }),
+});
+
+export const AdminResidentItemSchema = z.object({
+  id: z.string().uuid(),
+  fullName: z.string(),
+  phoneNumber: z.string(),
+  email: z.string().nullable(),
+  mustChangePassword: z.boolean(),
+  roles: z.array(z.enum(ROLES)),
+  status: z.enum(USER_STATUSES),
+  preferredLanguage: z.enum(LANGUAGES),
+  frontIdUrl: z.string().nullable().optional(),
+  backIdUrl: z.string().nullable().optional(),
+  verifiedAt: z.string().nullable(),
+  lastLoginAt: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  unit: ResidentUnitSchema.nullable(),
+});
+export type AdminResidentItem = z.infer<typeof AdminResidentItemSchema>;
+
+// ---------------------------------------------------------------- Dashboard (9c)
+export const DashboardStatsSchema = z.object({
+  pendingPayments: z.number().int(),
+  pendingResidents: z.number().int(),
+  openClaims: z.number().int(),
+});
+
+export const DashboardNeedsAttentionClaimSchema = z.object({
+  id: z.string().uuid(),
+  type: z.string().optional(),
+  reason: z.string().optional(),
+  amountRequested: z.string().optional(),
+  status: z.string().optional(),
+  createdAt: z.string().optional(),
+  claimant: z.object({ fullName: z.string() }).optional(),
+});
+
+export const DashboardNeedsAttentionReportSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  priority: z.string().optional(),
+  status: z.string().optional(),
+  createdAt: z.string().optional(),
+});
+
+export const DashboardNeedsAttentionEqubSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  status: z.string().optional(),
+  currentRound: z.number().int().optional(),
+  maxMembers: z.number().int().optional(),
+});
+
+export const DashboardActivityItemSchema = z.object({
+  id: z.string().uuid(),
+  action: z.string(),
+  entityType: z.string(),
+  entityId: z.string().uuid(),
+  metadata: z.record(z.unknown()).nullable(),
+  createdAt: z.string(),
+  actor: z.object({ fullName: z.string() }),
+});
+export type DashboardActivityItem = z.infer<typeof DashboardActivityItemSchema>;
+
+export const AdminDashboardSchema = z.object({
+  stats: DashboardStatsSchema,
+  needsAttention: z.object({
+    claims: z.array(DashboardNeedsAttentionClaimSchema),
+    reports: z.array(DashboardNeedsAttentionReportSchema),
+    equbs: z.array(DashboardNeedsAttentionEqubSchema),
+  }),
+  paymentsToApprove: z.array(AdminPaymentItemSchema),
+  recentActivity: z.array(DashboardActivityItemSchema),
+});
+export type AdminDashboard = z.infer<typeof AdminDashboardSchema>;
+
+// ---------------------------------------------------------------- Announcements (9d)
+export const AnnouncementItemSchema = z.object({
+  id: z.string().uuid(),
+  type: z.enum(ANNOUNCEMENT_TYPES),
+  isPinned: z.boolean(),
+  originalLang: z.enum(LANGUAGES),
+  title: z.string(),
+  body: z.string(),
+  language: z.enum(LANGUAGES),
+  fallbackUsed: z.boolean(),
+  availableLanguages: z.array(z.enum(LANGUAGES)),
+  summary: z.array(z.string()),
+  aiStatus: z.enum(AI_STATUSES),
+  publishedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type AnnouncementItem = z.infer<typeof AnnouncementItemSchema>;
+
+export const AnnouncementPreviewSchema = z.object({
+  preview: z.boolean(),
+  originalLang: z.enum(LANGUAGES),
+  titleAm: z.string().nullable(),
+  titleOm: z.string().nullable(),
+  titleEn: z.string().nullable(),
+  bodyAm: z.string().nullable(),
+  bodyOm: z.string().nullable(),
+  bodyEn: z.string().nullable(),
+  summaryAm: z.array(z.string()),
+  summaryOm: z.array(z.string()),
+  summaryEn: z.array(z.string()),
+  aiStatus: z.enum(AI_STATUSES),
+});
+export type AnnouncementPreview = z.infer<typeof AnnouncementPreviewSchema>;
+
+export const AnnouncementReadStatsSchema = z.object({
+  totalResidents: z.number().int(),
+  readCount: z.number().int(),
+  unreadCount: z.number().int(),
+  readPercentage: z.number(),
+});
+export type AnnouncementReadStats = z.infer<typeof AnnouncementReadStatsSchema>;

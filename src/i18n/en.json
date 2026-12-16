@@ -1,0 +1,452 @@
+{
+  "app": {
+    "brand": "Bete",
+    "brandInitial": "B",
+    "adminPortal": "Condo Admin",
+    "condoFallback": "Condominium Portal"
+  },
+  "nav": {
+    "sidebarLabel": "Main navigation",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "dashboard": "Dashboard",
+    "residents": "Residents",
+    "payments": "Payments",
+    "equb": "Equb",
+    "iddir": "Iddir & claims",
+    "announcements": "Announcements",
+    "maintenance": "Maintenance",
+    "community": "Community",
+    "blocksUnits": "Blocks & units"
+  },
+  "header": {
+    "notifications": "Notifications",
+    "notificationsUnavailable": "Notifications are not available yet",
+    "noRecentActivity": "No recent activity yet",
+    "theme": "Theme",
+    "themeMenuLabel": "Select color theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "accountMenu": "Account menu",
+    "accountFallback": "Condo Admin",
+    "roleFallback": "CONDO_ADMIN",
+    "changePassword": "Change password",
+    "switchToSuper": "Switch view (Super Admin)",
+    "switchToAdmin": "Switch view (Condo Admin)",
+    "signOut": "Sign out",
+    "signOutConfirmTitle": "Sign out?",
+    "signOutConfirmBody": "You will be signed out of this admin session.",
+    "signOutSuccess": "Signed out."
+  },
+  "realtime": {
+    "live": "Live",
+    "reconnecting": "Reconnecting...",
+    "offline": "Offline",
+    "statusLabel": "Live connection status"
+  },
+  "common": {
+    "loading": "Loading...",
+    "wakingServer": "Waking up the server...",
+    "retry": "Retry",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "view": "View",
+    "clearSearch": "Clear search",
+    "notAssigned": "Not assigned",
+    "backToDashboard": "Back to dashboard",
+    "notAvailableYet": "Not available yet",
+    "plannedNextMilestone": "Planned for the next milestone",
+    "plannedDescription": "This section is scheduled for Milestone 2. No endpoints or data are connected here yet.",
+    "nothingHereYet": "Nothing here yet",
+    "imageUnavailable": "Image no longer available",
+    "errorTitle": "Unable to load data"
+  },
+  "auth": {
+    "loginTitle": "Admin sign-in",
+    "loginSubtitle": "Your condominium, digitally connected",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "+251 9XX XXX XXX",
+    "phoneInvalid": "Enter a valid Ethiopian phone number (09..., 07..., or +251...).",
+    "passwordLabel": "Password",
+    "passwordRequired": "Password is required.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signInButton": "Log in",
+    "signingIn": "Signing in...",
+    "changePasswordTitle": "Change password",
+    "changePasswordSubtitle": "Update your password to continue using the admin portal.",
+    "changePasswordForcedNote": "You must change your temporary password before accessing the dashboard.",
+    "currentPasswordLabel": "Current password",
+    "currentPasswordRequired": "Current password is required.",
+    "newPasswordLabel": "New password",
+    "newPasswordRules": "Must be 8 to 72 characters.",
+    "passwordMin": "New password must be at least 8 characters.",
+    "passwordMax": "New password must be at most 72 characters.",
+    "confirmPasswordLabel": "Confirm new password",
+    "passwordsMismatch": "Passwords do not match.",
+    "updatePasswordButton": "Update password",
+    "updatingPassword": "Updating password...",
+    "passwordUpdated": "Password updated.",
+    "superTitle": "Super Admin Portal",
+    "superDescription": "Super Admin views are outside the Condo Admin scope and are managed in a separate workspace.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you requested does not exist or has moved."
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Dashboard",
+      "subtitle": "Overview of pending reviews and condominium activity",
+      "emptyTitle": "No dashboard data loaded yet",
+      "emptyDescription": "Live statistics, pending payments, and recent activity will appear here in Step 9c."
+    },
+    "residents": {
+      "title": "Residents",
+      "subtitle": "Verify new residents before they get access",
+      "tabsAriaLabel": "Resident status filter",
+      "tabs": {
+        "pending": "Pending",
+        "pendingWithCount": "Pending ({{count}})",
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "searchLabel": "Search residents",
+      "searchPlaceholder": "Search by name, phone, or unit",
+      "searchHint": "Filters loaded rows on this page only (name, phone, unit).",
+      "unitLabel": "{{block}} · Floor {{floor}} · Unit {{unit}}",
+      "emptyTitle": "No residents loaded yet",
+      "emptyDescription": "Pending, active, and suspended resident accounts will appear here.",
+      "emptyPendingTitle": "No pending residents",
+      "emptyPendingDescription": "New resident registrations awaiting committee verification will appear here.",
+      "emptyActiveTitle": "No active residents on this page",
+      "emptyActiveDescription": "Verified resident accounts appear here once approved.",
+      "emptySuspendedTitle": "No suspended residents on this page",
+      "emptySuspendedDescription": "Rejected or suspended resident accounts appear here.",
+      "emptySearchTitle": "No matching residents on this page",
+      "emptySearchDescription": "Try a different search term or clear the filter.",
+      "selectPromptTitle": "Select a resident",
+      "selectPromptDescription": "Choose a row from the table to inspect registration details, ID photos, and verification actions.",
+      "detailTitle": "Resident details",
+      "phoneLabel": "Phone",
+      "unitFieldLabel": "Unit",
+      "statusLabel": "Status",
+      "joinedLabel": "Registered",
+      "verifiedLabel": "Verified",
+      "idPhotosTitle": "Fayda ID photos",
+      "frontIdLabel": "Front ID",
+      "backIdLabel": "Back ID",
+      "frontIdAlt": "Resident front ID photo",
+      "backIdAlt": "Resident back ID photo",
+      "verifyButton": "Verify",
+      "rejectButton": "Reject",
+      "suspendButton": "Suspend",
+      "verifyConfirmTitle": "Verify resident?",
+      "verifyConfirmDescription": "Approve {{name}} so they can access {{unit}} in the resident app.",
+      "verifySuccess": "Resident verified.",
+      "rejectDialogTitle": "Reject resident",
+      "rejectDialogDescription": "Choose a reason for rejecting {{name}}. This sets the account status to Suspended.",
+      "rejectPresetLabel": "Reason",
+      "rejectPresets": {
+        "blurryId": "ID photo is blurry or unreadable",
+        "nameMismatch": "Name does not match the ID photo",
+        "wrongUnit": "Selected block or unit does not match records",
+        "duplicateAccount": "Duplicate or invalid registration"
+      },
+      "rejectReasonOther": "Other",
+      "rejectReasonCustomLabel": "Rejection reason",
+      "rejectReasonCustomPlaceholder": "Enter a clear reason (1 to 500 characters)",
+      "rejectReasonCharCount": "{{count}} / 500 characters",
+      "rejectReasonRequired": "Please choose or enter a rejection reason.",
+      "rejectReasonTooLong": "Reason must be 500 characters or fewer.",
+      "rejectConfirmButton": "Reject resident",
+      "rejectSuccess": "Resident rejected and set to Suspended.",
+      "columns": {
+        "name": "Name",
+        "phone": "Phone",
+        "unit": "Unit",
+        "status": "Status",
+        "joined": "Registered"
+      }
+    },
+    "payments": {
+      "title": "Payments",
+      "subtitle": "Approve or reject resident payments against the treasury account",
+      "emptyTitle": "No payments loaded yet",
+      "emptyDescription": "Pending, approved, and rejected resident payments will appear here in Step 9a.",
+      "columns": {
+        "resident": "Resident",
+        "unit": "Unit",
+        "reference": "Reference",
+        "amount": "Amount",
+        "method": "Method",
+        "status": "Status",
+        "date": "Submitted"
+      }
+    },
+    "announcements": {
+      "title": "Announcements",
+      "subtitle": "Write once, publish in Amharic, English and Afaan Oromoo",
+      "emptyTitle": "No announcements loaded yet",
+      "emptyDescription": "Smart Publish composer and published condominium notices will appear here in Step 9d.",
+      "columns": {
+        "title": "Title",
+        "type": "Type",
+        "aiStatus": "AI status",
+        "publishedAt": "Published"
+      }
+    },
+    "equb": {
+      "title": "Equb",
+      "subtitle": "Digital rotating savings circles"
+    },
+    "iddir": {
+      "title": "Iddir & claims",
+      "subtitle": "Mutual aid dues and claim reviews"
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "subtitle": "Resident maintenance requests and AI triage"
+    },
+    "community": {
+      "title": "Community",
+      "subtitle": "Lost and found, free rooms, and local offers"
+    },
+    "blocksUnits": {
+      "title": "Blocks & units",
+      "subtitle": "Building blocks and residential units"
+    }
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Please check the highlighted fields and try again.",
+    "CONDO_CODE_INVALID": "That condominium code was not found. Please check with the committee.",
+    "UNIT_NOT_FOUND": "That unit does not exist in this condominium.",
+    "AMOUNT_EXCEEDS_BALANCE": "The amount exceeds the resident's outstanding balance.",
+    "INVALID_CREDENTIALS": "Wrong phone number or password.",
+    "UNAUTHORIZED": "Your session has ended. Please sign in again.",
+    "TOKEN_EXPIRED": "Your session expired. Refreshing...",
+    "ROLE_NOT_ALLOWED": "This account is not allowed in the admin web portal.",
+    "ACCOUNT_NOT_VERIFIED": "This account is waiting for committee verification.",
+    "ACCOUNT_SUSPENDED": "This account has been suspended. Please contact the committee.",
+    "PASSWORD_CHANGE_REQUIRED": "You must change your temporary password before continuing.",
+    "FORBIDDEN": "You are not allowed to perform this action.",
+    "NOT_FOUND": "The requested record was not found.",
+    "DUPLICATE_REFERENCE": "This payment reference number has already been used.",
+    "PHONE_ALREADY_REGISTERED": "This phone number is already registered.",
+    "FAYDA_ALREADY_REGISTERED": "This Fayda ID is already registered.",
+    "INVALID_STATE": "This action is no longer valid for the current status. Please refresh.",
+    "ALREADY_PROCESSED": "This period or round has already been processed.",
+    "PAYLOAD_TOO_LARGE": "The selected file is larger than 5 MB. Please choose a smaller image.",
+    "UNSUPPORTED_MEDIA_TYPE": "Unsupported file type. Please choose a JPEG or PNG image.",
+    "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "INTERNAL_ERROR": "Something went wrong on the server. Please try again.",
+    "UNKNOWN_ERROR": "An unexpected error occurred. Please try again.",
+    "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
+    "TIMEOUT_ERROR": "The server took too long to respond. Please try again."
+  },
+  "enums": {
+    "Role": {
+      "RESIDENT": "Resident",
+      "CONDO_ADMIN": "Condo Admin",
+      "GUARD": "Guard",
+      "SUPER_ADMIN": "Super Admin"
+    },
+    "UserStatus": {
+      "PENDING_ACTIVATION": "Pending",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended"
+    },
+    "Language": {
+      "AM": "Amharic",
+      "OM": "Afaan Oromoo",
+      "EN": "English"
+    },
+    "CondoStatus": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended"
+    },
+    "AnnouncementType": {
+      "GENERAL": "General",
+      "SHOP_ALERT": "Shop alert",
+      "EMERGENCY": "Emergency",
+      "EVENT": "Event",
+      "MOURNING": "Mourning",
+      "CELEBRATION": "Celebration"
+    },
+    "AiStatus": {
+      "PENDING": "Pending",
+      "OK": "Ready",
+      "FALLBACK": "Under review"
+    },
+    "PaymentStatus": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "PaymentMethod": {
+      "CBE": "CBE",
+      "TELEBIRR": "Telebirr",
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank transfer",
+      "OTHER": "Other"
+    },
+    "ChargeType": {
+      "EQUB_CONTRIBUTION": "Equb contribution",
+      "IDDIR_DUE": "Iddir due",
+      "GUARD_FEE": "Guard fee",
+      "SERVICE_CHARGE": "Service charge",
+      "OTHER": "Other"
+    },
+    "ChargeStatus": {
+      "OPEN": "Open",
+      "PARTIAL": "Partial",
+      "PAID": "Paid",
+      "WAIVED": "Waived"
+    },
+    "EqubStatus": {
+      "OPEN": "Open",
+      "ACTIVE": "Active",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "EqubMemberStatus": {
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "LEFT": "Left",
+      "SUSPENDED": "Suspended"
+    },
+    "EqubRoundStatus": {
+      "SCHEDULED": "Scheduled",
+      "COLLECTING": "Collecting",
+      "DRAWN": "Drawn",
+      "PAID_OUT": "Paid out",
+      "CANCELLED": "Cancelled"
+    },
+    "IddirStatus": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "IddirMemberStatus": {
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "LEFT": "Left",
+      "SUSPENDED": "Suspended"
+    },
+    "IddirClaimType": {
+      "FUNERAL": "Funeral",
+      "ILLNESS": "Illness",
+      "EMERGENCY": "Emergency",
+      "OTHER": "Other"
+    },
+    "IddirClaimStatus": {
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "PAID": "Paid"
+    },
+    "DisbursementType": {
+      "EQUB_PAYOUT": "Equb payout",
+      "IDDIR_CLAIM": "Iddir claim"
+    },
+    "DisbursementStatus": {
+      "PENDING": "Pending",
+      "PROCESSING": "Processing",
+      "PAID": "Paid",
+      "FAILED": "Failed"
+    },
+    "ReportCategory": {
+      "PLUMBING": "Plumbing",
+      "ELECTRICAL": "Electrical",
+      "STRUCTURAL": "Structural",
+      "ELEVATOR": "Elevator",
+      "CLEANING": "Cleaning",
+      "SECURITY": "Security",
+      "NOISE": "Noise",
+      "OTHER": "Other"
+    },
+    "ReportStatus": {
+      "REPORTED": "Reported",
+      "ASSIGNED": "Assigned",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    },
+    "ReportPriority": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "URGENT": "Urgent"
+    },
+    "RoomModel": {
+      "STUDIO": "Studio",
+      "ONE_BEDROOM": "1 Bedroom",
+      "TWO_BEDROOM": "2 Bedroom",
+      "THREE_BEDROOM": "3 Bedroom"
+    },
+    "RoomListingStatus": {
+      "AVAILABLE": "Available",
+      "RESERVED": "Reserved",
+      "RENTED": "Rented",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "LostFoundType": {
+      "LOST": "Lost",
+      "FOUND": "Found"
+    },
+    "LostFoundCategory": {
+      "ELECTRONICS": "Electronics",
+      "DOCUMENTS": "Documents",
+      "KEYS": "Keys",
+      "CLOTHING": "Clothing",
+      "JEWELRY": "Jewelry",
+      "OTHER": "Other"
+    },
+    "LostFoundStatus": {
+      "OPEN": "Open",
+      "MATCHED": "Matched",
+      "CLAIMED": "Claimed",
+      "ARCHIVED": "Archived"
+    },
+    "PromotionScope": {
+      "PLATFORM": "All condominiums",
+      "CONDO": "This condominium"
+    },
+    "PromotionCategory": {
+      "SHOP": "Shop",
+      "FOOD": "Food",
+      "FASHION": "Fashion",
+      "ELECTRONICS": "Electronics",
+      "SERVICE": "Service",
+      "PRODUCT": "Product",
+      "EVENT": "Event",
+      "OTHER": "Other"
+    },
+    "PromotionStatus": {
+      "PENDING_REVIEW": "Pending review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled"
+    },
+    "PromotionPaymentStatus": {
+      "UNPAID": "Unpaid",
+      "PAID": "Paid",
+      "REFUNDED": "Refunded"
+    }
+  },
+  "auditActions": {
+    "PAYMENT_APPROVED": "Payment approved",
+    "PAYMENT_REJECTED": "Payment rejected",
+    "RESIDENT_VERIFIED": "Resident verified",
+    "RESIDENT_REJECTED": "Resident rejected",
+    "REPORT_STATUS_UPDATED": "Report status updated",
+    "ANNOUNCEMENT_PUBLISHED": "Announcement published",
+    "EQUB_WINNER_DRAWN": "Equb winner drawn",
+    "IDDIR_CLAIM_APPROVED": "Iddir claim approved"
+  }
+}

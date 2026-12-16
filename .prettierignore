@@ -1,0 +1,5 @@
+dist
+node_modules
+contract
+*.md
+src/shared/api/openapi.types.ts

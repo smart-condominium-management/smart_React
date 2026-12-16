@@ -1,0 +1,14 @@
+# Part A. Standing Rules
+
+1. **Order of truth.** (1) Real responses in `api-samples.json`, (2) `openapi/openapi.json` (in `contract/openapi.json`), (3) Contract v1.2, (4) the design. If two sources disagree, do not guess and do not work around it silently. Write it in `INTEGRATION_ISSUES.md` (endpoint, expected, actual, who owns it) and continue with that feature behind a capability flag.
+2. **No mock data. Ever.** No hard-coded rows, no faker, no MSW, no fake JSON files, no placeholder numbers, no fake delays. Every value on screen comes from the real backend. If an endpoint does not exist or fails, show a real "Not available yet" or error state. Develop against the real backend with the seed accounts in Section 21 of the contract.
+3. **Contract rules.** Paths, field names and enum values are exact and case-sensitive. `camelCase` JSON. Enums `UPPER_SNAKE_CASE`, defined once in `src/shared/enums.ts` from contract Section 19 (never typed by hand elsewhere). Languages are `AM`, `OM`, `EN`.
+4. **Money** is a string with two decimals (`"1500.00"`). Never use `parseFloat`, `Number` or floating-point math on money. Display with string-safe helpers only.
+5. **Time.** Timestamps arrive as ISO UTC. Display in `Africa/Addis_Ababa`. Phones are E.164 on the wire (`+2519XXXXXXXX`); format only for display.
+6. **Tenancy.** Never send a `condoId` from the client. The server derives it from the token.
+7. **Errors.** Every error has `{ error: { code, message, details } }`. Show UI text chosen by `error.code` (contract Section 20). Never show `error.message`. Highlight fields using `details[].field`.
+8. **Scope.** Build the shared core and the Condo Admin screens only. Do not build Super Admin screens (a teammate owns them). Only create `src/features/super/` as an empty placeholder with a route guard. Do not invent endpoints or fields. If a screen needs something the contract lacks, switch that control off (Rule 9) and log it.
+9. **Capability flags.** One file, `src/shared/capabilities.ts`, lists every endpoint or feature that is missing or unconfirmed. When a flag is `false`, the control stays visible but disabled with the tooltip `"Not available yet"`, and nothing is faked. Flipping a flag to `true` must be the only change needed to enable it.
+10. **UI states & quality.** Every screen must have loading, empty, error and not-available states, work in dark and light themes, and be keyboard accessible. No `console.error` in normal use, no TODOs, no unused code.
+11. **Security & hygiene.** Never log tokens or passwords. No secrets in the repo; use `.env.example`. Add `api-samples.json` to `.gitignore`.
+12. **Process.** Small steps. After each step report: files changed, how to run it, what was verified against the real API (with status codes), and open issues. Stop and wait.
