@@ -36,7 +36,10 @@ import {
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAdminDashboardQuery } from '../features/admin/dashboard/dashboardQuery';
+import {
+  resolveActivityRoute,
+  useAdminDashboardQuery,
+} from '../features/admin/dashboard/dashboardQuery';
 import { getPrimaryRole } from '../features/auth/authService';
 import { useAuth } from '../features/auth/useAuth';
 import { t, translateAuditAction, translateEnum } from '../i18n';
@@ -104,46 +107,6 @@ const REALTIME_LABEL_KEYS: Record<RealtimeConnectionState, string> = {
   reconnecting: 'realtime.reconnecting',
   offline: 'realtime.offline',
 };
-
-function resolveActivityRoute(entityType: string, action: string): string {
-  switch (entityType) {
-    case 'Payment':
-      return '/payments';
-    case 'User':
-    case 'Resident':
-      return '/residents';
-    case 'Announcement':
-      return '/announcements';
-    case 'Report':
-      return '/maintenance';
-    case 'Equb':
-      return '/equb';
-    case 'IddirClaim':
-    case 'Iddir':
-      return '/iddir';
-    default: {
-      if (action.startsWith('PAYMENT_')) {
-        return '/payments';
-      }
-      if (action.startsWith('RESIDENT_')) {
-        return '/residents';
-      }
-      if (action.startsWith('ANNOUNCEMENT_')) {
-        return '/announcements';
-      }
-      if (action.startsWith('REPORT_')) {
-        return '/maintenance';
-      }
-      if (action.startsWith('EQUB_')) {
-        return '/equb';
-      }
-      if (action.startsWith('IDDIR_')) {
-        return '/iddir';
-      }
-      return '/dashboard';
-    }
-  }
-}
 
 export function AdminLayout() {
   const isDesktop = useMediaQuery(`(min-width:${DESKTOP_MIN_WIDTH_PX}px)`);
@@ -221,7 +184,11 @@ export function AdminLayout() {
         {NAV_ITEMS.map((item) => {
           const isActive = location.pathname === item.path;
           const dynamicBadgeCount =
-            item.path === '/residents' ? (stats?.pendingResidents ?? 0) : item.badgeCount;
+            item.path === '/residents'
+              ? (stats?.pendingResidents ?? 0)
+              : item.path === '/payments'
+                ? (stats?.pendingPayments ?? 0)
+                : item.badgeCount;
           return (
             <ListItemButton
               key={item.path}
@@ -268,7 +235,13 @@ export function AdminLayout() {
               {dynamicBadgeCount !== undefined && dynamicBadgeCount > 0 ? (
                 <Box
                   component="span"
-                  data-testid={item.path === '/residents' ? 'sidebar-residents-badge' : undefined}
+                  data-testid={
+                    item.path === '/residents'
+                      ? 'sidebar-residents-badge'
+                      : item.path === '/payments'
+                        ? 'sidebar-payments-badge'
+                        : undefined
+                  }
                   sx={{
                     ml: 1,
                     px: 0.875,

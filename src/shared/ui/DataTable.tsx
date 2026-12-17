@@ -18,6 +18,8 @@ export interface DataTableColumn<T> {
   id: string;
   label: string;
   align?: 'left' | 'right' | 'center';
+  noWrap?: boolean;
+  minWidth?: number | string;
   render: (row: T) => ReactNode;
 }
 
@@ -87,7 +89,16 @@ export function DataTable<T>({
           <TableHead>
             <TableRow>
               {columns.map((col) => (
-                <TableCell key={col.id} align={col.align ?? 'left'} sx={{ fontWeight: 600 }}>
+                <TableCell
+                  key={col.id}
+                  align={col.align ?? 'left'}
+                  sx={{
+                    fontWeight: 600,
+                    px: 1.5,
+                    ...(col.noWrap ? { whiteSpace: 'nowrap' } : {}),
+                    ...(col.minWidth !== undefined ? { minWidth: col.minWidth } : {}),
+                  }}
+                >
                   {col.label}
                 </TableCell>
               ))}
@@ -108,7 +119,15 @@ export function DataTable<T>({
                   sx={onRowClick ? { cursor: 'pointer' } : undefined}
                 >
                   {columns.map((col) => (
-                    <TableCell key={col.id} align={col.align ?? 'left'}>
+                    <TableCell
+                      key={col.id}
+                      align={col.align ?? 'left'}
+                      sx={{
+                        px: 1.5,
+                        ...(col.noWrap ? { whiteSpace: 'nowrap' } : {}),
+                        ...(col.minWidth !== undefined ? { minWidth: col.minWidth } : {}),
+                      }}
+                    >
                       {col.render(row)}
                     </TableCell>
                   ))}

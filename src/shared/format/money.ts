@@ -42,3 +42,15 @@ export function isPositiveMoneyString(value: string): boolean {
   }
   return /[1-9]/.test(trimmed);
 }
+
+/**
+ * Normalizes a valid decimal money string to exact two-decimal wire format
+ * (`"1500"` -> `"1500.00"`, `"1500.5"` -> `"1500.50"`) without numbers.
+ */
+export function normalizeMoneyString(value: string): string {
+  const trimmed = value.trim();
+  const [rawInt = '0', rawFrac = ''] = trimmed.split('.');
+  const normalizedInt = rawInt.replace(/^0+(?=\d)/, '') || '0';
+  const frac = (rawFrac + '00').slice(0, 2);
+  return `${normalizedInt}.${frac}`;
+}

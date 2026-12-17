@@ -123,16 +123,19 @@ export function ResidentsPage() {
       {
         id: 'phone',
         label: t('pages.residents.columns.phone'),
+        noWrap: true,
         render: (row) => formatPhone(row.phoneNumber),
       },
       {
         id: 'unit',
         label: t('pages.residents.columns.unit'),
+        noWrap: true,
         render: (row) => formatResidentUnit(row.unit),
       },
       {
         id: 'status',
         label: t('pages.residents.columns.status'),
+        noWrap: true,
         render: (row) => (
           <StatusChip status={row.status} label={translateEnum('UserStatus', row.status)} />
         ),
@@ -140,6 +143,7 @@ export function ResidentsPage() {
       {
         id: 'joined',
         label: t('pages.residents.columns.joined'),
+        noWrap: true,
         render: (row) => formatDateTime(row.createdAt),
       },
     ],
@@ -295,7 +299,7 @@ export function ResidentsPage() {
       </Paper>
 
       <Grid container spacing={2.5} alignItems="flex-start">
-        <Grid item xs={12} lg={7.5}>
+        <Grid item xs={12} lg={8}>
           <DataTable
             columns={columns}
             rows={filteredRows}
@@ -316,7 +320,7 @@ export function ResidentsPage() {
           />
         </Grid>
 
-        <Grid item xs={12} lg={4.5}>
+        <Grid item xs={12} lg={4}>
           <Box sx={{ position: { lg: 'sticky' }, top: { lg: 24 } }}>
             <ResidentDetailPanel
               resident={selectedResident}

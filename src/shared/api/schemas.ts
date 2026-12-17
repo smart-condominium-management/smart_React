@@ -69,7 +69,7 @@ export const LoginResponseSchema = z.object({
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
 
 // ---------------------------------------------------------------- Payments (9a)
-// Note: GET /admin/payments was [] in api-samples.json; shape reflects Appendix C + Contract 9.2
+// Note: Verified against live GET /admin/payments?status=PENDING (payer.unit returns `{ unitNo }` only; raw DB columns stripped at boundary)
 export const AdminPaymentPayerUnitSchema = z.object({
   unitNo: z.string(),
   floorNo: z.number().int().optional(),
@@ -98,7 +98,7 @@ export const AdminPaymentItemSchema = z.object({
 export type AdminPaymentItem = z.infer<typeof AdminPaymentItemSchema>;
 
 export const PaymentAllocationSchema = z.object({
-  chargeId: z.string().uuid(),
+  chargeId: z.string().min(1),
   amount: z.string(),
 });
 export type PaymentAllocation = z.infer<typeof PaymentAllocationSchema>;
@@ -177,7 +177,7 @@ export const DashboardStatsSchema = z.object({
 });
 
 export const DashboardNeedsAttentionClaimSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().min(1),
   type: z.string().optional(),
   reason: z.string().optional(),
   amountRequested: z.string().optional(),
@@ -187,15 +187,16 @@ export const DashboardNeedsAttentionClaimSchema = z.object({
 });
 
 export const DashboardNeedsAttentionReportSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().min(1),
   title: z.string(),
+  category: z.string().optional(),
   priority: z.string().optional(),
   status: z.string().optional(),
   createdAt: z.string().optional(),
 });
 
 export const DashboardNeedsAttentionEqubSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().min(1),
   name: z.string(),
   status: z.string().optional(),
   currentRound: z.number().int().optional(),
@@ -203,10 +204,10 @@ export const DashboardNeedsAttentionEqubSchema = z.object({
 });
 
 export const DashboardActivityItemSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().min(1),
   action: z.string(),
   entityType: z.string(),
-  entityId: z.string().uuid(),
+  entityId: z.string().min(1),
   metadata: z.record(z.unknown()).nullable(),
   createdAt: z.string(),
   actor: z.object({ fullName: z.string() }),

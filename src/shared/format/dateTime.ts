@@ -46,3 +46,24 @@ export function formatTime(isoUtc: string | null | undefined): string {
   const date = parseIsoDate(isoUtc);
   return date ? timeFormatter.format(date) : '—';
 }
+
+/**
+ * Converts a `datetime-local` input string (`YYYY-MM-DDTHH:mm`) entered in
+ * `Africa/Addis_Ababa` (fixed UTC+03:00) into an ISO-8601 UTC string (`...Z`).
+ */
+export function addisDateTimeLocalToUtcIso(localValue: string | null | undefined): string | null {
+  if (!localValue) {
+    return null;
+  }
+  const trimmed = localValue.trim();
+  if (!trimmed) {
+    return null;
+  }
+  const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::(\d{2}))?$/.exec(trimmed);
+  if (!match) {
+    return null;
+  }
+  const normalized = `${match[1]}:${match[2] ?? '00'}+03:00`;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
