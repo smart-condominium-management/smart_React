@@ -25,7 +25,7 @@ import Logo from "./Logo";
 import { BRAND_COLORS } from "../../theme/theme";
 import { useLanguage } from "../../context/LanguageContext";
 
-export default function Sidebar({ counts = {}, subtitle = "Platform" }) {
+export default function Sidebar({ counts = {}, subtitle, onNavigate }) {
   const location = useLocation();
   const { t } = useLanguage();
 
@@ -35,7 +35,7 @@ export default function Sidebar({ counts = {}, subtitle = "Platform" }) {
     { to: "/super/residents", label: t("residents"), icon: <PeopleAltOutlinedIcon /> },
     { to: "/super/payments", label: t("payments"), icon: <PaymentsOutlinedIcon />, badgeKey: "pendingPayments" },
     { to: "/super/equb", label: t("equb"), icon: <SavingsOutlinedIcon /> },
-    { to: "/super/iddir", label: t("iddir"), icon: <ShieldOutlinedIcon />, badgeKey: "openClaims" },
+    { to: "/super/iddir", label: t("iddir"), icon: <ShieldOutlinedIcon /> },
     { to: "/super/announcements", label: t("announcements"), icon: <CampaignOutlinedIcon /> },
     { to: "/super/community", label: t("community"), icon: <ForumOutlinedIcon /> },
     { to: "/super/reports", label: t("reports"), icon: <BuildOutlinedIcon /> },
@@ -59,12 +59,12 @@ export default function Sidebar({ counts = {}, subtitle = "Platform" }) {
       }}
     >
       <Box sx={{ p: 2.2, pb: 1.5 }}>
-        <Logo />
+        <Logo light />
         <Typography
           variant="caption"
-          sx={{ mt: 1.2, display: "block", color: "rgba(255,255,255,0.5)" }}
+          sx={{ mt: 1.2, display: "block", color: "rgba(255,255,255,0.55)" }}
         >
-          {subtitle}
+          {subtitle || t("platform")} · {t("superAdmin")}
         </Typography>
       </Box>
 
@@ -80,6 +80,7 @@ export default function Sidebar({ counts = {}, subtitle = "Platform" }) {
               key={item.to}
               component={NavLink}
               to={item.to}
+              onClick={onNavigate}
               sx={{
                 borderRadius: 2,
                 mb: 0.4,
@@ -116,6 +117,12 @@ export default function Sidebar({ counts = {}, subtitle = "Platform" }) {
           );
         })}
       </List>
+
+      <Box sx={{ p: 2 }}>
+        <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.45)" }}>
+          {t("appName")} · {t("productDescriptorVersion")}
+        </Typography>
+      </Box>
     </Box>
   );
 }

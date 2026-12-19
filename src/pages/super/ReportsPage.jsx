@@ -21,7 +21,7 @@ export default function ReportsPage() {
       const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
       setRows(list);
     } catch (err) {
-      setError(err.message || "Could not load maintenance reports.");
+      setError(err.message || t("couldNotLoadReports"));
     } finally {
       setLoading(false);
     }
@@ -32,7 +32,14 @@ export default function ReportsPage() {
   return (
     <Layout title={t("reports")} subtitle={t("tagline")}>
       <MonitorTable
-        columns={["Title", "Category", "Priority", "AI Triage", "Status", "Created"]}
+        columns={[
+          t("title"),
+          t("category"),
+          t("priority"),
+          t("aiTriage"),
+          t("status"),
+          t("created"),
+        ]}
         rows={rows}
         loading={loading}
         error={error}
@@ -50,7 +57,14 @@ export default function ReportsPage() {
             </TableCell>
             <TableCell>{r.category || "—"}</TableCell>
             <TableCell>
-              <Chip size="small" label={r.priority || "—"} />
+              <Chip
+                size="small"
+                label={
+                  r.priority
+                    ? t(String(r.priority).toLowerCase())
+                    : "—"
+                }
+              />
             </TableCell>
             <TableCell>
               <Stack spacing={0.3}>

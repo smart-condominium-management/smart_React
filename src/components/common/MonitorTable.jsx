@@ -14,18 +14,20 @@ import {
   Button,
 } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function MonitorTable({
-  title,
   columns,
   rows,
   loading,
   error,
   onRefresh,
   endpointHint,
-  emptyText = "No records found.",
+  emptyText,
   renderRow,
 }) {
+  const { t } = useLanguage();
+
   return (
     <Box>
       {onRefresh && (
@@ -36,7 +38,7 @@ export default function MonitorTable({
             variant="outlined"
             size="small"
           >
-            Refresh
+            {t("refresh")}
           </Button>
         </Box>
       )}
@@ -46,7 +48,7 @@ export default function MonitorTable({
           {error}
           {endpointHint && (
             <Typography variant="caption" display="block" sx={{ mt: 0.5, opacity: 0.8 }}>
-              Endpoint tried: <code>{endpointHint}</code>
+              {t("endpointTried")}: <code>{endpointHint}</code>
             </Typography>
           )}
         </Alert>
@@ -74,7 +76,7 @@ export default function MonitorTable({
                   <TableRow>
                     <TableCell colSpan={columns.length} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
-                        {emptyText}
+                        {emptyText || t("noRecordsFound")}
                       </Typography>
                     </TableCell>
                   </TableRow>

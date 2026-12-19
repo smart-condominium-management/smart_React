@@ -35,9 +35,21 @@ import Layout from "../../components/common/Layout";
 import StatusChip from "../../components/common/StatusChip";
 import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
-import { formatDateTime } from "../../utils/format";
 
 const LIMIT = 10;
+
+function isMissingRouteError(err) {
+  return err?.status === 404 || err?.status === 405;
+}
+
+function getResidentCount(condo) {
+  return condo?._count?.users ?? condo?.residentsCount ?? condo?.residentCount;
+}
+
+function hasNoResidents(condo) {
+  const count = getResidentCount(condo);
+  return count != null && Number.isFinite(Number(count)) && Number(count) === 0;
+}
 
 export default function CondosListPage() {
   const { t } = useLanguage();
@@ -50,14 +62,9 @@ export default function CondosListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Create modal
   const [createOpen, setCreateOpen] = useState(false);
   const [createdCondo, setCreatedCondo] = useState(null);
-
-  // Assign admin modal
   const [assignTarget, setAssignTarget] = useState(null);
-
-  // Snackbar
   const [snack, setSnack] = useState({ open: false, msg: "", severity: "success" });
 
   const notify = (msg, severity = "success") =>
@@ -72,7 +79,6 @@ export default function CondosListPage() {
       if (statusFilter) params.status = statusFilter;
 
       const res = await superApi.listCondos(params);
-      // Handle either { data: [...], meta: {...} } or plain array
       const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
       const m = res.data?.meta || {
         page,
@@ -83,7 +89,7 @@ export default function CondosListPage() {
       setCondos(list);
       setMeta(m);
     } catch (err) {
-      setError(err.message || "Could not load condominiums.");
+      setError(err.message || t("couldNotLoadCondos"));
     } finally {
       setLoading(false);
     }
@@ -94,7 +100,6 @@ export default function CondosListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, statusFilter]);
 
-  // Debounced search
   useEffect(() => {
     const id = setTimeout(() => {
       setPage(1);
@@ -108,29 +113,40 @@ export default function CondosListPage() {
     const next = condo.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
     try {
       await superApi.setCondoStatus(condo.id, next);
-      notify(`Condominium set to ${next}.`);
+      notify(`${t("statusUpdated")} ${t(next === "ACTIVE" ? "active" : "suspended")}.`);
       load();
     } catch (err) {
-      notify(err.message || "Status update failed.", "error");
+      const msg = isMissingRouteError(err)
+        ? t("writeNotEnabled")
+        : err.message || t("statusUpdateFailed");
+      notify(msg, "error");
     }
   }
 
   function copyCode(code) {
     navigator.clipboard?.writeText(code);
-    notify(`Code ${code} copied.`);
+    notify(`${t("codeCopied")}: ${code}`);
   }
 
   const columns = useMemo(
-    () => ["Name", "Code", "Sub-city", "Residents", "Status", "Actions"],
-    []
+    () => [
+      t("name"),
+      t("code"),
+      t("subCity"),
+      t("residents"),
+      t("status"),
+      t("actions"),
+    ],
+    [t]
+  );
+
+  const totalResidents = condos.reduce(
+    (s, c) => s + Number(getResidentCount(c) ?? 0),
+    0
   );
 
   return (
-    <Layout
-      title={t("condos")}
-      subtitle={t("tagline")}
-      counts={{}}
-    >
+    <Layout title={t("condos")} subtitle={t("tagline")} counts={{}}>
       <Card sx={{ borderRadius: 2.5 }}>
         <CardContent>
           <Box
@@ -143,7 +159,7 @@ export default function CondosListPage() {
             }}
           >
             <TextField
-              placeholder="Search by name or code"
+              placeholder={t("searchByNameOrCode")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               sx={{ flex: 1, minWidth: 240 }}
@@ -157,7 +173,7 @@ export default function CondosListPage() {
             />
             <TextField
               select
-              label="Status"
+              label={t("status")}
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
@@ -165,18 +181,28 @@ export default function CondosListPage() {
               }}
               sx={{ width: 170 }}
             >
-              <MenuItem value="">All</MenuItem>
-              <MenuItem value="ACTIVE">Active</MenuItem>
-              <MenuItem value="SUSPENDED">Suspended</MenuItem>
+              <MenuItem value="">{t("all")}</MenuItem>
+              <MenuItem value="ACTIVE">{t("active")}</MenuItem>
+              <MenuItem value="SUSPENDED">{t("suspended")}</MenuItem>
             </TextField>
             <Button
               variant="contained"
               startIcon={<AddIcon />}
               onClick={() => setCreateOpen(true)}
             >
-              New Condominium
+              {t("newCondominium")}
             </Button>
           </Box>
+
+          {!loading && (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: "block", mb: 1.5 }}
+            >
+              {t("totalResidentsAcross")}: <strong>{totalResidents}</strong>
+            </Typography>
+          )}
 
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -204,7 +230,7 @@ export default function CondosListPage() {
                   <TableRow>
                     <TableCell colSpan={columns.length} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
-                        No condominiums found.
+                        {t("noCondosFound")}
                       </Typography>
                     </TableCell>
                   </TableRow>
@@ -232,7 +258,7 @@ export default function CondosListPage() {
                               bgcolor: "action.hover",
                             }}
                           />
-                          <Tooltip title="Copy code">
+                          <Tooltip title={t("copyCode")}>
                             <IconButton
                               size="small"
                               onClick={() => copyCode(c.code)}
@@ -243,31 +269,38 @@ export default function CondosListPage() {
                         </Stack>
                       </TableCell>
                       <TableCell>{c.subCity || "—"}</TableCell>
-                      <TableCell>
-                        {c._count?.users ?? c.residentsCount ?? c.residentCount ?? "—"}
-                      </TableCell>
+                      <TableCell>{getResidentCount(c) ?? "—"}</TableCell>
                       <TableCell>
                         <StatusChip status={c.status} />
                       </TableCell>
                       <TableCell>
                         <Stack direction="row" spacing={1}>
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<PersonAddAlt1Icon />}
-                            onClick={() => setAssignTarget(c)}
-                          >
-                            Admin
-                          </Button>
-                          <Button
-                            size="small"
-                            color={
-                              c.status === "ACTIVE" ? "error" : "success"
+                          <Tooltip
+                            title={
+                              hasNoResidents(c)
+                                ? t("noResidentsToAssignAdmin")
+                                : t("admin")
                             }
+                          >
+                            <span>
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                startIcon={<PersonAddAlt1Icon />}
+                                disabled={hasNoResidents(c)}
+                                onClick={() => setAssignTarget(c)}
+                              >
+                                {t("admin")}
+                              </Button>
+                            </span>
+                          </Tooltip>
+                          <Button
+                            size="small"
+                            color={c.status === "ACTIVE" ? "error" : "success"}
                             variant="text"
                             onClick={() => handleToggleStatus(c)}
                           >
-                            {c.status === "ACTIVE" ? "Suspend" : "Activate"}
+                            {c.status === "ACTIVE" ? t("suspend") : t("activate")}
                           </Button>
                         </Stack>
                       </TableCell>
@@ -291,7 +324,6 @@ export default function CondosListPage() {
         </CardContent>
       </Card>
 
-      {/* Create modal */}
       <CreateCondoDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -302,17 +334,16 @@ export default function CondosListPage() {
         }}
       />
 
-      {/* Generated code banner */}
       <Dialog
         open={Boolean(createdCondo)}
         onClose={() => setCreatedCondo(null)}
         maxWidth="xs"
         fullWidth
       >
-        <DialogTitle>Condominium registered</DialogTitle>
+        <DialogTitle>{t("condoRegistered")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 1.5 }}>
-            Share this code with the committee so residents can register:
+            {t("shareCodeWithCommittee")}
           </Typography>
           <Box
             sx={{
@@ -336,17 +367,16 @@ export default function CondosListPage() {
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setCreatedCondo(null)}>Done</Button>
+          <Button onClick={() => setCreatedCondo(null)}>{t("done")}</Button>
         </DialogActions>
       </Dialog>
 
-      {/* Assign admin modal */}
       <AssignAdminDialog
         condo={assignTarget}
         onClose={() => setAssignTarget(null)}
         onAssigned={(msg) => {
           setAssignTarget(null);
-          notify(msg || "Admin assigned.");
+          notify(msg || t("adminAssigned"));
           load();
         }}
       />
@@ -372,6 +402,8 @@ export default function CondosListPage() {
 /* ---------- Create Condominium Modal ---------- */
 
 function CreateCondoDialog({ open, onClose, onCreated }) {
+  const { t } = useLanguage();
+
   const [form, setForm] = useState({
     name: "",
     city: "Addis Ababa",
@@ -412,7 +444,11 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
       const created = res.data?.condo || res.data;
       onCreated(created);
     } catch (err) {
-      setError(err.message || "Could not create condominium.");
+      setError(
+        isMissingRouteError(err)
+          ? t("writeNotEnabled")
+          : err.message || t("couldNotCreate")
+      );
     } finally {
       setSubmitting(false);
     }
@@ -420,7 +456,7 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Register Condominium</DialogTitle>
+      <DialogTitle>{t("registerCondominium")}</DialogTitle>
       <DialogContent>
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
@@ -430,7 +466,7 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
         <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
           <Stack spacing={2}>
             <TextField
-              label="Name"
+              label={t("name")}
               value={form.name}
               onChange={(e) => set("name", e.target.value)}
               required
@@ -438,14 +474,14 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
             />
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
-                label="City"
+                label={t("city")}
                 value={form.city}
                 onChange={(e) => set("city", e.target.value)}
                 required
                 fullWidth
               />
               <TextField
-                label="Sub-city"
+                label={t("subCity")}
                 value={form.subCity}
                 onChange={(e) => set("subCity", e.target.value)}
                 required
@@ -454,38 +490,38 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
             </Stack>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
-                label="Woreda"
+                label={t("woreda")}
                 value={form.woreda}
                 onChange={(e) => set("woreda", e.target.value)}
                 fullWidth
               />
               <TextField
-                label="Kebele"
+                label={t("kebele")}
                 value={form.kebele}
                 onChange={(e) => set("kebele", e.target.value)}
                 fullWidth
               />
             </Stack>
             <TextField
-              label="Address"
+              label={t("address")}
               value={form.address}
               onChange={(e) => set("address", e.target.value)}
               fullWidth
             />
 
             <Typography variant="subtitle2" sx={{ pt: 1 }}>
-              Treasury account
+              {t("treasuryAccount")}
             </Typography>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
-                label="Bank name"
+                label={t("bankName")}
                 value={form.bankName}
                 onChange={(e) => set("bankName", e.target.value)}
                 required
                 fullWidth
               />
               <TextField
-                label="Account number"
+                label={t("accountNumber")}
                 value={form.accountNumber}
                 onChange={(e) => set("accountNumber", e.target.value)}
                 required
@@ -493,7 +529,7 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
               />
             </Stack>
             <TextField
-              label="Account name"
+              label={t("accountName")}
               value={form.accountName}
               onChange={(e) => set("accountName", e.target.value)}
               required
@@ -502,10 +538,10 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
 
             <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, pt: 1 }}>
               <Button onClick={onClose} disabled={submitting}>
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" variant="contained" disabled={submitting}>
-                {submitting ? "Creating…" : "Register"}
+                {submitting ? t("creating") : t("register")}
               </Button>
             </Box>
           </Stack>
@@ -518,6 +554,8 @@ function CreateCondoDialog({ open, onClose, onCreated }) {
 /* ---------- Assign Admin Modal ---------- */
 
 function AssignAdminDialog({ condo, onClose, onAssigned }) {
+  const { t } = useLanguage();
+
   const [phone, setPhone] = useState("");
   const [fullName, setFullName] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -533,6 +571,11 @@ function AssignAdminDialog({ condo, onClose, onAssigned }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (hasNoResidents(condo)) {
+      setError(t("noResidentsToAssignAdmin"));
+      return;
+    }
+
     setSubmitting(true);
     setError("");
     try {
@@ -540,9 +583,13 @@ function AssignAdminDialog({ condo, onClose, onAssigned }) {
         phoneNumber: phone.trim(),
         fullName: fullName.trim() || undefined,
       });
-      onAssigned(`Admin assigned to ${condo.name}.`);
+      onAssigned(`${t("adminAssigned")} ${condo.name}.`);
     } catch (err) {
-      setError(err.message || "Could not assign admin.");
+      setError(
+        isMissingRouteError(err)
+          ? t("writeNotEnabled")
+          : err.message || t("couldNotAssign")
+      );
     } finally {
       setSubmitting(false);
     }
@@ -550,7 +597,7 @@ function AssignAdminDialog({ condo, onClose, onAssigned }) {
 
   return (
     <Dialog open={Boolean(condo)} onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Assign Condo Admin</DialogTitle>
+      <DialogTitle>{t("assignCondoAdmin")}</DialogTitle>
       <DialogContent>
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
@@ -558,12 +605,12 @@ function AssignAdminDialog({ condo, onClose, onAssigned }) {
           </Alert>
         )}
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          For <strong>{condo?.name}</strong> ({condo?.code})
+          {condo?.name} ({condo?.code})
         </Typography>
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={2}>
             <TextField
-              label="Admin phone number"
+              label={t("adminPhone")}
               placeholder="+251911000010"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -571,17 +618,21 @@ function AssignAdminDialog({ condo, onClose, onAssigned }) {
               fullWidth
             />
             <TextField
-              label="Full name (optional for new user)"
+              label={t("fullNameOptional")}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               fullWidth
             />
             <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
               <Button onClick={onClose} disabled={submitting}>
-                Cancel
+                {t("cancel")}
               </Button>
-              <Button type="submit" variant="contained" disabled={submitting}>
-                {submitting ? "Assigning…" : "Assign"}
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={submitting || hasNoResidents(condo)}
+              >
+                {submitting ? t("assigning") : t("assign")}
               </Button>
             </Box>
           </Stack>

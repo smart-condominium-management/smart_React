@@ -21,7 +21,7 @@ export default function PaymentsPage() {
       const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
       setRows(list);
     } catch (err) {
-      setError(err.message || "Could not load payments.");
+      setError(err.message || t("couldNotLoadPayments"));
     } finally {
       setLoading(false);
     }
@@ -34,7 +34,14 @@ export default function PaymentsPage() {
   return (
     <Layout title={t("payments")} subtitle={t("tagline")}>
       <MonitorTable
-        columns={["Resident", "Reference", "Amount", "Method", "Status", "Date"]}
+        columns={[
+          t("resident"),
+          t("reference"),
+          t("amount"),
+          t("method"),
+          t("status"),
+          t("date"),
+        ]}
         rows={rows}
         loading={loading}
         error={error}

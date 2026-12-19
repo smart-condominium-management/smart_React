@@ -18,6 +18,7 @@ import { formatMoney } from "../../utils/format";
 export default function DashboardPage() {
   const { t } = useLanguage();
   const [data, setData] = useState(null);
+  const [condosTotalResidents, setCondosTotalResidents] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -25,8 +26,23 @@ export default function DashboardPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await superApi.dashboard();
-      setData(res.data || {});
+      const [dashRes, condosRes] = await Promise.all([
+        superApi.dashboard(),
+        superApi.listCondos({ page: 1, limit: 100 }),
+      ]);
+      setData(dashRes.data || {});
+
+      const condos = Array.isArray(condosRes.data)
+        ? condosRes.data
+        : condosRes.data?.data || [];
+
+      const total = condos.reduce(
+        (sum, c) =>
+          sum +
+          Number(c._count?.users ?? c.residentsCount ?? c.residentCount ?? 0),
+        0
+      );
+      setCondosTotalResidents(total);
     } catch (err) {
       setError(err.message || t("errorLoading"));
     } finally {
@@ -39,17 +55,23 @@ export default function DashboardPage() {
   }, []);
 
   const condosCount =
-    data?.condosCount ?? data?.condominiums ?? data?.condos ?? 2;
+    data?.condosCount ?? data?.condominiums ?? data?.condos ?? 0;
+
   const residentsCount =
-    data?.residentsCount ?? data?.totalResidents ?? data?.residents ?? 7;
+    condosTotalResidents !== null
+      ? condosTotalResidents
+      : data?.residentsCount ?? data?.totalResidents ?? data?.residents ?? 0;
+
   const pendingCount =
     data?.pendingCount ??
     data?.openPayments ??
     data?.pendingPayments ??
     data?.pending ??
-    3;
+    0;
+
   const revenue =
-    data?.revenue ?? data?.platformRevenue ?? data?.totalRevenue ?? "1500.00";
+    data?.platformRevenue ?? data?.revenue ?? data?.totalRevenue ?? "0.00";
+
   const openClaims =
     data?.openClaims ?? data?.claims ?? data?.iddirClaims ?? null;
 
@@ -59,7 +81,7 @@ export default function DashboardPage() {
       subtitle={t("tagline")}
       counts={{
         pendingPayments: data?.pendingPayments ?? pendingCount,
-        pendingPromotions: data?.pendingPromotions ?? 1,
+        pendingPromotions: data?.pendingPromotions ?? 0,
       }}
     >
       <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
@@ -103,7 +125,7 @@ export default function DashboardPage() {
         />
         <StatCard label={t("pendingCount")} value={pendingCount} loading={loading} />
         <StatCard
-          label={t("platformRevenue")}
+          label={t("platformRevenuePromotions")}
           value={
             typeof revenue === "string" && revenue.includes("ETB")
               ? revenue

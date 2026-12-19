@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Card, CardContent, Tabs, Tab, TableRow, TableCell, Typography } from "@mui/material";
+import { Card, CardContent, Tabs, Tab, TableRow, TableCell, Typography } from "@mui/material";
 import Layout from "../../components/common/Layout";
 import MonitorTable from "../../components/common/MonitorTable";
 import StatusChip from "../../components/common/StatusChip";
@@ -26,7 +26,7 @@ export default function CommunityPage() {
       const res = await superApi.listRooms({ page: 1, limit: 20 });
       setRooms(Array.isArray(res.data) ? res.data : res.data?.data || []);
     } catch (err) {
-      setRoomError(err.message || "Could not load room listings.");
+      setRoomError(err.message || t("couldNotLoadRooms"));
     } finally {
       setRoomLoading(false);
     }
@@ -39,7 +39,7 @@ export default function CommunityPage() {
       const res = await superApi.listLostFound({ page: 1, limit: 20 });
       setItems(Array.isArray(res.data) ? res.data : res.data?.data || []);
     } catch (err) {
-      setItemError(err.message || "Could not load lost & found items.");
+      setItemError(err.message || t("couldNotLoadLostFound"));
     } finally {
       setItemLoading(false);
     }
@@ -56,15 +56,22 @@ export default function CommunityPage() {
       <Card sx={{ borderRadius: 2.5, mb: 2 }}>
         <CardContent sx={{ py: 0.5 }}>
           <Tabs value={tab} onChange={(_, v) => setTab(v)}>
-            <Tab value="rooms" label="Room Listings" sx={{ fontWeight: 600 }} />
-            <Tab value="lostfound" label="Lost & Found" sx={{ fontWeight: 600 }} />
+            <Tab value="rooms" label={t("roomListings")} sx={{ fontWeight: 600 }} />
+            <Tab value="lostfound" label={t("lostAndFound")} sx={{ fontWeight: 600 }} />
           </Tabs>
         </CardContent>
       </Card>
 
       {tab === "rooms" ? (
         <MonitorTable
-          columns={["Title", "Model", "Price", "Block / Floor", "Contact", "Status"]}
+          columns={[
+            t("title"),
+            t("model"),
+            t("price"),
+            t("blockFloor"),
+            t("contact"),
+            t("status"),
+          ]}
           rows={rooms}
           loading={roomLoading}
           error={roomError}
@@ -89,7 +96,14 @@ export default function CommunityPage() {
         />
       ) : (
         <MonitorTable
-          columns={["Title", "Type", "Category", "Location", "Date", "Status"]}
+          columns={[
+            t("title"),
+            t("type"),
+            t("category"),
+            t("location"),
+            t("date"),
+            t("status"),
+          ]}
           rows={items}
           loading={itemLoading}
           error={itemError}

@@ -21,7 +21,7 @@ export default function EqubPage() {
       const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
       setRows(list);
     } catch (err) {
-      setError(err.message || "Could not load Equb groups.");
+      setError(err.message || t("couldNotLoadEqubs"));
     } finally {
       setLoading(false);
     }
@@ -34,7 +34,13 @@ export default function EqubPage() {
   return (
     <Layout title={t("equb")} subtitle={t("tagline")}>
       <MonitorTable
-        columns={["Name", "Contribution", "Cycle (days)", "Members", "Status"]}
+        columns={[
+          t("name"),
+          t("contribution"),
+          t("cycleDays"),
+          t("members"),
+          t("status"),
+        ]}
         rows={rows}
         loading={loading}
         error={error}

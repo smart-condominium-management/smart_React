@@ -21,7 +21,7 @@ export default function IddirPage() {
       const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
       setRows(list);
     } catch (err) {
-      setError(err.message || "Could not load Iddir groups.");
+      setError(err.message || t("couldNotLoadIddirs"));
     } finally {
       setLoading(false);
     }
@@ -32,7 +32,13 @@ export default function IddirPage() {
   return (
     <Layout title={t("iddir")} subtitle={t("tagline")}>
       <MonitorTable
-        columns={["Name", "Monthly Contribution", "Members", "Claims", "Status"]}
+        columns={[
+          t("name"),
+          t("monthlyContribution"),
+          t("members"),
+          t("claims"),
+          t("status"),
+        ]}
         rows={rows}
         loading={loading}
         error={error}

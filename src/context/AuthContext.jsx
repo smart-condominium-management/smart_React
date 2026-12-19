@@ -18,8 +18,10 @@ export function AuthProvider({ children }) {
       try {
         const { data } = await api.get("/auth/me");
         setUser(data);
+        sessionStorage.setItem("authUser", JSON.stringify(data));
       } catch {
         clearTokens();
+        sessionStorage.removeItem("authUser");
         setUser(null);
       } finally {
         setLoading(false);
@@ -28,6 +30,7 @@ export function AuthProvider({ children }) {
 
     setOnLogout(() => {
       clearTokens();
+      sessionStorage.removeItem("authUser");
       setUser(null);
     });
   }, []);
@@ -36,6 +39,7 @@ export function AuthProvider({ children }) {
     const { data } = await api.post("/auth/login", { phoneNumber, password });
     setTokens(data.accessToken, data.refreshToken);
     setUser(data.user);
+    sessionStorage.setItem("authUser", JSON.stringify(data.user));
     return data.user;
   }
 
@@ -47,6 +51,7 @@ export function AuthProvider({ children }) {
       // ignore — we clear locally regardless
     }
     clearTokens();
+    sessionStorage.removeItem("authUser");
     setUser(null);
   }
 

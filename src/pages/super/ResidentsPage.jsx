@@ -20,7 +20,7 @@ export default function ResidentsPage() {
       const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
       setRows(list);
     } catch (err) {
-      setError(err.message || "Could not load residents.");
+      setError(err.message || t("couldNotLoadResidents"));
     } finally {
       setLoading(false);
     }
@@ -31,7 +31,7 @@ export default function ResidentsPage() {
   return (
     <Layout title={t("residents")} subtitle={t("tagline")}>
       <MonitorTable
-        columns={["Name", "Phone", "Unit", "Status"]}
+        columns={[t("name"), t("phone"), t("unit"), t("status")]}
         rows={rows}
         loading={loading}
         error={error}

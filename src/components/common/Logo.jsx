@@ -1,6 +1,9 @@
 import { Box, Typography } from "@mui/material";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function Logo({ size = 34, withWordmark = true, light = false }) {
+  const { t } = useLanguage();
+
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
       <Box
@@ -20,7 +23,7 @@ export default function Logo({ size = 34, withWordmark = true, light = false }) 
           flexShrink: 0,
         }}
       >
-        B
+        {t("appName").charAt(0)}
       </Box>
       {withWordmark && (
         <Typography
@@ -31,7 +34,7 @@ export default function Logo({ size = 34, withWordmark = true, light = false }) 
             color: light ? "#FFFFFF" : "text.primary",
           }}
         >
-          Bete
+          {t("appName")}
         </Typography>
       )}
     </Box>

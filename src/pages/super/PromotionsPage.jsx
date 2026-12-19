@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -26,7 +26,7 @@ import {
   IconButton,
   Tooltip,
 } from "@mui/material";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircle";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -36,21 +36,21 @@ import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney, formatDate } from "../../utils/format";
 
-const TABS = [
-  { value: "PENDING_REVIEW", label: "Pending Review" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "REJECTED", label: "Rejected" },
-  { value: "", label: "All" },
-];
-
 export default function PromotionsPage() {
   const { t } = useLanguage();
+
+  const TABS = [
+    { value: "PENDING_REVIEW", label: t("pendingReview") },
+    { value: "APPROVED", label: t("approved") },
+    { value: "REJECTED", label: t("rejected") },
+    { value: "", label: t("all") },
+  ];
 
   const [tab, setTab] = useState("PENDING_REVIEW");
   const [promos, setPromos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [counts, setCounts] = useState({ pendingPromotions: 1 });
+  const [pendingCount, setPendingCount] = useState(0);
 
   const [reviewTarget, setReviewTarget] = useState(null);
   const [detailTarget, setDetailTarget] = useState(null);
@@ -59,22 +59,33 @@ export default function PromotionsPage() {
   const notify = (msg, severity = "success") =>
     setSnack({ open: true, msg, severity });
 
+  const extractList = (res) =>
+    Array.isArray(res.data) ? res.data : res.data?.data || [];
+
+  const refreshPendingCount = useCallback(async () => {
+    try {
+      const res = await superApi.listPromotions({
+        page: 1,
+        limit: 100,
+        status: "PENDING_REVIEW",
+      });
+      setPendingCount(extractList(res).length);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   async function load() {
     setLoading(true);
     setError("");
     try {
-      const params = tab ? { status: tab } : {};
+      const params = { page: 1, limit: 100 };
+      if (tab) params.status = tab;
       const res = await superApi.listPromotions(params);
-      const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
-      setPromos(list);
-
-      // Count pending from list if tab is All, otherwise keep previous
-      if (!tab) {
-        const pending = list.filter((p) => p.status === "PENDING_REVIEW").length;
-        setCounts({ pendingPromotions: pending });
-      }
+      setPromos(extractList(res));
+      refreshPendingCount();
     } catch (err) {
-      setError(err.message || "Could not load promotions.");
+      setError(err.message || t("couldNotLoadPromotions"));
     } finally {
       setLoading(false);
     }
@@ -93,32 +104,41 @@ export default function PromotionsPage() {
       });
       notify(
         decision === "APPROVE"
-          ? "Promotion approved and published."
-          : "Promotion rejected."
+          ? t("promotionApprovedMsg")
+          : t("promotionRejectedMsg")
       );
       setReviewTarget(null);
-      load();
+      await load();
+      window.dispatchEvent(new CustomEvent("platform-activity:refresh"));
     } catch (err) {
-      notify(err.message || "Review failed.", "error");
+      notify(err.message || t("reviewFailed"), "error");
     }
   }
 
   async function handleMarkPaid(promo) {
     try {
       await superApi.markPromotionPaid(promo.id);
-      notify("Promotion marked as paid.");
-      load();
+      notify(t("promotionMarkedPaidMsg"));
+      await load();
+      window.dispatchEvent(new CustomEvent("platform-activity:refresh"));
     } catch (err) {
-      notify(err.message || "Could not mark as paid.", "error");
+      notify(err.message || t("couldNotMarkPaid"), "error");
     }
   }
 
+  const columns = [
+    t("business"),
+    t("titleEn"),
+    t("category"),
+    t("price"),
+    t("payment"),
+    t("expires"),
+    t("status"),
+    t("actions"),
+  ];
+
   return (
-    <Layout
-      title={t("promotions")}
-      subtitle={t("tagline")}
-      counts={counts}
-    >
+    <Layout title={t("promotions")} subtitle={t("tagline")}>
       <Card sx={{ borderRadius: 2.5 }}>
         <CardContent>
           <Tabs
@@ -131,9 +151,8 @@ export default function PromotionsPage() {
                 key={tb.value}
                 value={tb.value}
                 label={
-                  tb.value === "PENDING_REVIEW" &&
-                  counts.pendingPromotions > 0
-                    ? `${tb.label} (${counts.pendingPromotions})`
+                  tb.value === "PENDING_REVIEW" && pendingCount > 0
+                    ? `${tb.label} (${pendingCount})`
                     : tb.label
                 }
                 sx={{ fontWeight: 600 }}
@@ -151,28 +170,23 @@ export default function PromotionsPage() {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Business</TableCell>
-                  <TableCell>Title (EN)</TableCell>
-                  <TableCell>Category</TableCell>
-                  <TableCell>Price</TableCell>
-                  <TableCell>Payment</TableCell>
-                  <TableCell>Expires</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  {columns.map((c) => (
+                    <TableCell key={c}>{c}</TableCell>
+                  ))}
                 </TableRow>
               </TableHead>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={columns.length} align="center" sx={{ py: 4 }}>
                       <CircularProgress size={26} />
                     </TableCell>
                   </TableRow>
                 ) : promos.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={columns.length} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
-                        No promotions in this tab.
+                        {t("noPromotionsTab")}
                       </Typography>
                     </TableCell>
                   </TableRow>
@@ -193,13 +207,17 @@ export default function PromotionsPage() {
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Chip size="small" label={p.category || "OTHER"} />
+                        <Chip size="small"                         label={t((p.category || "other").toLowerCase())} />
                       </TableCell>
                       <TableCell>{formatMoney(p.price)}</TableCell>
                       <TableCell>
                         <Chip
                           size="small"
-                          label={p.paymentStatus || "UNPAID"}
+                          label={
+                            t(
+                              (p.paymentStatus || "UNPAID").toLowerCase()
+                            )
+                          }
                           color={
                             p.paymentStatus === "PAID" ? "success" : "warning"
                           }
@@ -213,7 +231,7 @@ export default function PromotionsPage() {
                       </TableCell>
                       <TableCell align="right">
                         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                          <Tooltip title="View details">
+                          <Tooltip title={t("viewDetails")}>
                             <IconButton
                               size="small"
                               onClick={() => setDetailTarget(p)}
@@ -227,7 +245,7 @@ export default function PromotionsPage() {
                               variant="contained"
                               onClick={() => setReviewTarget(p)}
                             >
-                              Review
+                              {t("review")}
                             </Button>
                           )}
                           {p.paymentStatus !== "PAID" && (
@@ -237,7 +255,7 @@ export default function PromotionsPage() {
                               startIcon={<PaymentsOutlinedIcon />}
                               onClick={() => handleMarkPaid(p)}
                             >
-                              Mark paid
+                              {t("markPaid")}
                             </Button>
                           )}
                         </Stack>
@@ -251,7 +269,6 @@ export default function PromotionsPage() {
         </CardContent>
       </Card>
 
-      {/* Review Dialog */}
       <ReviewDialog
         promo={reviewTarget}
         onClose={() => setReviewTarget(null)}
@@ -259,7 +276,6 @@ export default function PromotionsPage() {
         onReject={(id, reason) => handleReview(id, "REJECT", reason)}
       />
 
-      {/* Detail Dialog */}
       <DetailDialog
         promo={detailTarget}
         onClose={() => setDetailTarget(null)}
@@ -286,6 +302,7 @@ export default function PromotionsPage() {
 /* ---------- Review Dialog ---------- */
 
 function ReviewDialog({ promo, onClose, onApprove, onReject }) {
+  const { t } = useLanguage();
   const [reason, setReason] = useState("");
   const [showReject, setShowReject] = useState(false);
 
@@ -298,13 +315,13 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
 
   return (
     <Dialog open={Boolean(promo)} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Review Promotion</DialogTitle>
+      <DialogTitle>{t("reviewPromotion")}</DialogTitle>
       <DialogContent>
         {promo && (
           <Stack spacing={1.5} sx={{ mt: 1 }}>
             <Box>
               <Typography variant="caption" color="text.secondary">
-                Business
+                {t("business")}
               </Typography>
               <Typography variant="body1" fontWeight={700}>
                 {promo.businessName}
@@ -312,7 +329,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
             </Box>
             <Box>
               <Typography variant="caption" color="text.secondary">
-                Title (EN)
+                {t("titleEn")}
               </Typography>
               <Typography variant="body2">
                 {promo.titleEn || promo.title || "—"}
@@ -320,7 +337,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
             </Box>
             <Box>
               <Typography variant="caption" color="text.secondary">
-                Description
+                {t("description")}
               </Typography>
               <Typography variant="body2">
                 {promo.descriptionEn || promo.description || "—"}
@@ -329,13 +346,15 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
             <Stack direction="row" spacing={3}>
               <Box>
                 <Typography variant="caption" color="text.secondary">
-                  Category
+                  {t("category")}
                 </Typography>
-                <Typography variant="body2">{promo.category}</Typography>
+                <Typography variant="body2">
+                  {t(String(promo.category || "other").toLowerCase())}
+                </Typography>
               </Box>
               <Box>
                 <Typography variant="caption" color="text.secondary">
-                  Price
+                  {t("price")}
                 </Typography>
                 <Typography variant="body2">
                   {formatMoney(promo.price)}
@@ -343,7 +362,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
               </Box>
               <Box>
                 <Typography variant="caption" color="text.secondary">
-                  Expires
+                  {t("expires")}
                 </Typography>
                 <Typography variant="body2">
                   {formatDate(promo.expiresAt)}
@@ -353,7 +372,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
 
             {showReject && (
               <TextField
-                label="Rejection reason (required)"
+                label={t("rejectionReason")}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 multiline
@@ -366,7 +385,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t("cancel")}</Button>
         {!showReject ? (
           <>
             <Button
@@ -375,7 +394,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
               startIcon={<CancelOutlinedIcon />}
               onClick={() => setShowReject(true)}
             >
-              Reject
+              {t("reject")}
             </Button>
             <Button
               color="success"
@@ -383,7 +402,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
               startIcon={<CheckCircleOutlineIcon />}
               onClick={() => onApprove(promo.id)}
             >
-              Approve & Publish
+              {t("approveAndPublish")}
             </Button>
           </>
         ) : (
@@ -393,7 +412,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
             disabled={!reason.trim()}
             onClick={() => onReject(promo.id, reason.trim())}
           >
-            Confirm rejection
+            {t("confirmRejection")}
           </Button>
         )}
       </DialogActions>
@@ -404,9 +423,11 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
 /* ---------- Detail Dialog ---------- */
 
 function DetailDialog({ promo, onClose }) {
+  const { t } = useLanguage();
+
   return (
     <Dialog open={Boolean(promo)} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Promotion Details</DialogTitle>
+      <DialogTitle>{t("promotionDetails")}</DialogTitle>
       <DialogContent>
         {promo && (
           <Stack spacing={1.2} sx={{ mt: 1 }}>
@@ -430,15 +451,32 @@ function DetailDialog({ promo, onClose }) {
               {promo.descriptionEn || promo.description || "—"}
             </Typography>
             <Stack direction="row" spacing={2} sx={{ mt: 1 }}>
-              <Chip size="small" label={`Scope: ${promo.scope || "PLATFORM"}`} />
-              <Chip size="small" label={`Category: ${promo.category}`} />
-              <Chip size="small" label={`Price: ${formatMoney(promo.price)}`} />
+              <Chip
+                size="small"
+                label={`${t("scope")}: ${
+                  promo.scope === "CONDO"
+                    ? t("condoScope")
+                    : promo.scope === "PLATFORM" || !promo.scope
+                      ? t("platform")
+                      : promo.scope
+                }`}
+              />
+              <Chip
+                size="small"
+                label={`${t("category")}: ${t(
+                  String(promo.category || "other").toLowerCase()
+                )}`}
+              />
+              <Chip
+                size="small"
+                label={`${t("price")}: ${formatMoney(promo.price)}`}
+              />
             </Stack>
           </Stack>
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{t("close")}</Button>
       </DialogActions>
     </Dialog>
   );

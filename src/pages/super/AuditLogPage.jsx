@@ -34,6 +34,15 @@ const ACTION_COLORS = {
   CONDO_CREATED: "primary",
 };
 
+const ACTION_LABELS = {
+  PAYMENT_APPROVED: "auditPaymentApproved",
+  RESIDENT_VERIFIED: "auditResidentVerified",
+  ANNOUNCEMENT_PUBLISHED: "auditAnnouncementPublished",
+  PROMOTION_APPROVED: "auditPromotionApproved",
+  PROMOTION_REJECTED: "auditPromotionRejected",
+  CONDO_CREATED: "auditCondoCreated",
+};
+
 export default function AuditLogPage() {
   const { t } = useLanguage();
 
@@ -58,7 +67,7 @@ export default function AuditLogPage() {
       setLogs(list);
       setMeta(m);
     } catch (err) {
-      setError(err.message || "Could not load audit log.");
+      setError(err.message || t("couldNotLoadAudit"));
     } finally {
       setLoading(false);
     }
@@ -94,12 +103,12 @@ export default function AuditLogPage() {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Time (Addis)</TableCell>
-                  <TableCell>Action</TableCell>
-                  <TableCell>Actor</TableCell>
-                  <TableCell>Condo</TableCell>
-                  <TableCell>Entity</TableCell>
-                  <TableCell>Details</TableCell>
+                  <TableCell>{t("timeAddis")}</TableCell>
+                  <TableCell>{t("action")}</TableCell>
+                  <TableCell>{t("actor")}</TableCell>
+                  <TableCell>{t("condo")}</TableCell>
+                  <TableCell>{t("entity")}</TableCell>
+                  <TableCell>{t("details")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -113,7 +122,7 @@ export default function AuditLogPage() {
                   <TableRow>
                     <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
-                        No audit entries yet.
+                        {t("noAuditEntries")}
                       </Typography>
                     </TableCell>
                   </TableRow>
@@ -126,7 +135,11 @@ export default function AuditLogPage() {
                       <TableCell>
                         <Chip
                           size="small"
-                          label={log.action}
+                          label={
+                            ACTION_LABELS[log.action]
+                              ? t(ACTION_LABELS[log.action])
+                              : String(log.action || "").replace(/_/g, " ")
+                          }
                           color={ACTION_COLORS[log.action] || "default"}
                           variant="outlined"
                           sx={{ fontWeight: 700 }}

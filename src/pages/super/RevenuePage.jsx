@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -26,7 +26,8 @@ import { formatMoney, formatDateTime } from "../../utils/format";
 
 export default function RevenuePage() {
   const { t } = useLanguage();
-  const [data, setData] = useState(null);
+  const [revData, setRevData] = useState(null);
+  const [promos, setPromos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -34,10 +35,17 @@ export default function RevenuePage() {
     setLoading(true);
     setError("");
     try {
-      const res = await superApi.revenue();
-      setData(res.data || {});
+      const [revRes, promoRes] = await Promise.all([
+        superApi.revenue(),
+        superApi.listPromotions({ page: 1, limit: 100, status: "APPROVED" }),
+      ]);
+      setRevData(revRes.data || {});
+      const list = Array.isArray(promoRes.data)
+        ? promoRes.data
+        : promoRes.data?.data || [];
+      setPromos(list);
     } catch (err) {
-      setError(err.message || "Could not load revenue data.");
+      setError(err.message || t("errorLoading"));
     } finally {
       setLoading(false);
     }
@@ -45,22 +53,32 @@ export default function RevenuePage() {
 
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Flexible field mapping (backend may return total / revenue / totalRevenue)
-  const total =
-    data?.totalRevenue ??
-    data?.total ??
-    data?.revenue ??
-    data?.amount ??
-    "0.00";
+  const paidPromotions = useMemo(
+    () => promos.filter((p) => (p.paymentStatus || "").toUpperCase() === "PAID"),
+    [promos]
+  );
 
-  const transactions =
-    data?.transactions ??
-    data?.items ??
-    data?.payments ??
-    data?.breakdown ??
-    [];
+  const computedTotal = useMemo(() => {
+    const sum = paidPromotions.reduce(
+      (acc, p) => acc + Number(p.price || p.amount || 0),
+      0
+    );
+    return sum.toFixed(2);
+  }, [paidPromotions]);
+
+  const total =
+    revData?.promotionRevenue ??
+    revData?.totalPromotionRevenue ??
+    revData?.totalRevenue ??
+    revData?.revenue ??
+    computedTotal;
+
+  const paidCount = revData?.paidPromotions ?? paidPromotions.length ?? 0;
+  const residentTotal = revData?.totalResidentPayments ?? null;
+  const residentCount = revData?.residentPaymentCount ?? null;
 
   return (
     <Layout title={t("revenue")} subtitle={t("tagline")}>
@@ -101,7 +119,7 @@ export default function RevenuePage() {
             </Box>
             <Box>
               <Typography variant="caption" color="text.secondary">
-                {t("platformRevenue")}
+                {t("platformRevenuePromotions")}
               </Typography>
               {loading ? (
                 <Skeleton variant="text" width={180} height={44} />
@@ -114,53 +132,77 @@ export default function RevenuePage() {
                     lineHeight: 1.1,
                   }}
                 >
-                  {typeof total === "string" && total.includes("ETB")
-                    ? total
-                    : formatMoney(total)}
+                  {formatMoney(total)}
                 </Typography>
               )}
             </Box>
+
+            <Box sx={{ ml: "auto", textAlign: "right" }}>
+              <Typography variant="caption" color="text.secondary">
+                {t("paidPromotions")}
+              </Typography>
+              <Typography
+                sx={{ fontSize: 22, fontWeight: 800, color: "text.primary" }}
+              >
+                {paidCount}
+              </Typography>
+            </Box>
           </Stack>
+
+          {residentTotal !== null && (
+            <Box sx={{ mt: 2, pt: 2, borderTop: 1, borderColor: "divider" }}>
+              <Typography variant="caption" color="text.secondary">
+                {t("residentPaymentsNote")}:{" "}
+                <strong>{formatMoney(residentTotal)}</strong>
+                {residentCount !== null &&
+                  ` · ${residentCount} ${t("payments")}`}
+              </Typography>
+            </Box>
+          )}
         </CardContent>
       </Card>
 
-      {/* Optional breakdown table */}
-      {!loading && Array.isArray(transactions) && transactions.length > 0 && (
+      {/* Paid promotions breakdown */}
+      {!loading && paidPromotions.length > 0 && (
         <Card sx={{ borderRadius: 2.5 }}>
           <CardContent>
             <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5 }}>
-              Revenue breakdown
+              {t("paidPromotionsBreakdown")}
             </Typography>
             <Divider sx={{ mb: 1.5 }} />
             <TableContainer>
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell>Business / Source</TableCell>
-                    <TableCell>Type</TableCell>
-                    <TableCell>Date</TableCell>
-                    <TableCell align="right">Amount</TableCell>
+                    <TableCell>{t("business")}</TableCell>
+                    <TableCell>{t("promotions")}</TableCell>
+                    <TableCell>{t("category")}</TableCell>
+                    <TableCell>{t("expires")}</TableCell>
+                    <TableCell align="right">{t("amount")}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {transactions.map((tx, i) => (
-                    <TableRow key={tx.id || i} hover>
+                  {paidPromotions.map((p) => (
+                    <TableRow key={p.id} hover>
                       <TableCell>
-                        {tx.businessName || tx.source || tx.title || "—"}
+                        <Typography variant="body2" fontWeight={600}>
+                          {p.businessName || "—"}
+                        </Typography>
                       </TableCell>
+                      <TableCell>{p.titleEn || p.title || "—"}</TableCell>
                       <TableCell>
                         <Chip
                           size="small"
-                          label={tx.type || tx.category || "PROMOTION"}
+                          label={
+                            p.category
+                              ? t(String(p.category).toLowerCase())
+                              : "—"
+                          }
                         />
                       </TableCell>
-                      <TableCell>
-                        {tx.createdAt || tx.paidAt
-                          ? formatDateTime(tx.createdAt || tx.paidAt)
-                          : "—"}
-                      </TableCell>
+                      <TableCell>{formatDateTime(p.expiresAt)}</TableCell>
                       <TableCell align="right">
-                        {formatMoney(tx.amount || tx.price || "0.00")}
+                        {formatMoney(p.price || p.amount || "0.00")}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -170,6 +212,10 @@ export default function RevenuePage() {
           </CardContent>
         </Card>
       )}
+
+      <Alert severity="info" sx={{ mt: 2, borderRadius: 2 }}>
+        {t("revenueInfoNote")}
+      </Alert>
     </Layout>
   );
 }

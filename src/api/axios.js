@@ -41,8 +41,23 @@ export const api = axios.create({
 // ---- Request interceptor ----
 api.interceptors.request.use((config) => {
   config.headers["X-Client-App"] = CLIENT_APP;
-  const lang = localStorage.getItem("bete-language") || "EN";
+
+  // Prefer the user's backend-declared language, then manual UI selection, then AM
+  let lang = "AM";
+  try {
+    const rawUser = sessionStorage.getItem("authUser");
+    if (rawUser) {
+      const u = JSON.parse(rawUser);
+      if (u?.preferredLanguage) lang = u.preferredLanguage;
+    }
+  } catch {
+    // ignore parse errors
+  }
+  const uiLang = localStorage.getItem("bete-language");
+  if (uiLang) lang = uiLang;
+
   config.headers["Accept-Language"] = lang;
+
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }

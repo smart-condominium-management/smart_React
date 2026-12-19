@@ -20,7 +20,7 @@ export default function AnnouncementsPage() {
       const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
       setRows(list);
     } catch (err) {
-      setError(err.message || "Could not load announcements.");
+      setError(err.message || t("couldNotLoadAnnouncements"));
     } finally {
       setLoading(false);
     }
@@ -31,7 +31,13 @@ export default function AnnouncementsPage() {
   return (
     <Layout title={t("announcements")} subtitle={t("tagline")}>
       <MonitorTable
-        columns={["Title", "Type", "Pinned", "Languages", "Published"]}
+        columns={[
+          t("title"),
+          t("type"),
+          t("pinned"),
+          t("languages"),
+          t("published"),
+        ]}
         rows={rows}
         loading={loading}
         error={error}
@@ -48,9 +54,12 @@ export default function AnnouncementsPage() {
               </Typography>
             </TableCell>
             <TableCell>
-              <Chip size="small" label={a.type || "GENERAL"} />
+              <Chip
+                size="small"
+                label={t(String(a.type || "GENERAL").toLowerCase())}
+              />
             </TableCell>
-            <TableCell>{a.isPinned ? "Yes" : "No"}</TableCell>
+            <TableCell>{a.isPinned ? t("yes") : t("no")}</TableCell>
             <TableCell>
               {(a.availableLanguages || ["EN"]).join(", ")}
             </TableCell>
