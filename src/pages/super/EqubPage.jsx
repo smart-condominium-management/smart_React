@@ -1,7 +1,7 @@
 import { TableRow, TableCell, Typography, Chip } from "@mui/material";
 import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
-import { api } from "../../api/axios";
+import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney } from "../../utils/format";
 
@@ -9,7 +9,7 @@ export default function EqubPage() {
   const { t } = useLanguage();
 
   const fetchForCondo = (condoId) =>
-    api.get("/equbs", { params: { condoId, page: 1, limit: 100 } });
+    superApi.listCondoEqubs(condoId, { page: 1, limit: 100 });
 
   return (
     <CondoDrilldown
@@ -17,9 +17,8 @@ export default function EqubPage() {
       section="equb"
       columns={[t("name"), "Contribution", "Cycle (days)", "Members", t("status")]}
       fetchForCondo={fetchForCondo}
-      summaryFields={[
-        { key: "totalResidents", label: "Total groups" },
-      ]}
+      summaryFields={[{ key: "totalGroups", label: "Total groups" }]}
+      emptyDetailText="No Equb groups for this condominium."
       renderRow={(e) => (
         <TableRow key={e.id} hover>
           <TableCell>

@@ -34,6 +34,7 @@ export default function CondoDrilldown({
   fetchForCondo,
   renderRow,
   summaryFields,
+  emptyDetailText,
 }) {
   const { t } = useLanguage();
   const [condos, setCondos] = useState([]);
@@ -78,7 +79,6 @@ export default function CondoDrilldown({
     setRowError("");
     setLoadingRows(true);
     try {
-      // Prefer the new /super/condos/:id/summary route
       let summaryData = null;
       try {
         const summaryRes = await superApi.getCondoSummary(condo.id);
@@ -90,7 +90,9 @@ export default function CondoDrilldown({
       const res = await fetchForCondo(condo.id);
       const list = Array.isArray(res?.data) ? res.data : res?.data?.data || [];
       setRows(list);
-      setSummary(summaryData || computeFallbackSummary(list, condo, section));
+
+      // Prefer counts that actually match the loaded rows
+      setSummary(mergeSummary(summaryData, computeFallbackSummary(list, condo, section), section));
     } catch (err) {
       setRowError(
         err.status === 403 || err.status === 404
@@ -133,22 +135,23 @@ export default function CondoDrilldown({
               mb: 2.5,
             }}
           >
-            {summaryFields.map((f) => (
-              <Card key={f.key} sx={{ borderRadius: 2.5 }}>
-                <CardContent>
-                  <Typography variant="caption" color="text.secondary">
-                    {f.label}
-                  </Typography>
-                  <Typography
-                    sx={{ fontSize: 24, fontWeight: 800, color: "primary.main" }}
-                  >
-                    {f.format
-                      ? f.format(resolveField(summary, f.key) ?? 0)
-                      : resolveField(summary, f.key) ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            ))}
+            {summaryFields.map((f) => {
+              const val = resolveField(summary, f.key, rows.length);
+              return (
+                <Card key={f.key} sx={{ borderRadius: 2.5 }}>
+                  <CardContent>
+                    <Typography variant="caption" color="text.secondary">
+                      {f.label}
+                    </Typography>
+                    <Typography
+                      sx={{ fontSize: 24, fontWeight: 800, color: "primary.main" }}
+                    >
+                      {f.format ? f.format(val ?? 0) : val ?? 0}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </Box>
         )}
 
@@ -184,7 +187,7 @@ export default function CondoDrilldown({
                     <TableRow>
                       <TableCell colSpan={columns.length} align="center" sx={{ py: 4 }}>
                         <Typography variant="body2" color="text.secondary">
-                          {t("noCondosFound")}
+                          {emptyDetailText || "No records found for this condominium."}
                         </Typography>
                       </TableCell>
                     </TableRow>
@@ -280,19 +283,64 @@ export default function CondoDrilldown({
   );
 }
 
-function resolveField(summary, key) {
-  if (!summary) return undefined;
-  // Try exact key first (from backend summary shape), then camelCase/nested fallbacks
-  const map = {
-    totalResidents: summary.residents ?? summary.residentsCount ?? summary.totalResidents,
-    active: summary.activeResidents ?? summary.active ?? summary.residentsActive,
-    pending: summary.pendingResidents ?? summary.pending ?? summary.residentsPending,
-    suspended: summary.suspendedResidents ?? summary.suspended,
-    totalPayments: summary.payments ?? summary.paymentsCount ?? summary.totalPayments,
-    pendingPayments: summary.pendingPayments ?? summary.paymentsPending,
-    totalAmount: summary.totalPaymentsAmount ?? summary.paymentTotal ?? summary.totalAmount,
-  };
-  return map[key] ?? summary[key];
+function mergeSummary(backendSummary, fallback, section) {
+  // Start from fallback (which is derived from loaded rows and always reflects real data)
+  const merged = { ...fallback };
+
+  if (!backendSummary) return merged;
+
+  // Only override a field if backend value is a positive number
+  const pick = (v) => (typeof v === "number" && v > 0 ? v : undefined);
+
+  if (section === "residents") {
+    const total =
+      pick(backendSummary.residents?.total) ??
+      pick(backendSummary.residentsCount) ??
+      pick(backendSummary.totalResidents);
+    const active =
+      pick(backendSummary.residents?.active) ??
+      pick(backendSummary.activeResidents) ??
+      pick(backendSummary.active);
+    const pending =
+      pick(backendSummary.residents?.pending) ??
+      pick(backendSummary.pendingResidents) ??
+      pick(backendSummary.pending);
+    const suspended =
+      pick(backendSummary.residents?.suspended) ??
+      pick(backendSummary.suspendedResidents) ??
+      pick(backendSummary.suspended);
+    if (total !== undefined) merged.totalResidents = total;
+    if (active !== undefined) merged.active = active;
+    if (pending !== undefined) merged.pending = pending;
+    if (suspended !== undefined) merged.suspended = suspended;
+  }
+
+  if (section === "payments") {
+    const total =
+      pick(backendSummary.payments?.total) ?? pick(backendSummary.paymentsCount);
+    const pending =
+      pick(backendSummary.payments?.pending) ?? pick(backendSummary.pendingPayments);
+    const amount =
+      backendSummary.payments?.amount ?? backendSummary.totalPaymentsAmount;
+    if (total !== undefined) merged.totalPayments = total;
+    if (pending !== undefined) merged.pendingPayments = pending;
+    if (amount !== undefined) merged.totalAmount = amount;
+  }
+
+  return merged;
+}
+
+function resolveField(summary, key, rowCount) {
+  const direct = summary[key];
+  if (direct !== undefined && direct !== null) return direct;
+  // If summary is missing, fall back to loaded row count for the total field
+  if (
+    (key === "totalResidents" || key === "totalPayments" || key === "totalGroups" || key === "totalReports") &&
+    rowCount > 0
+  ) {
+    return rowCount;
+  }
+  return 0;
 }
 
 function computeFallbackSummary(list, condo, section) {
@@ -304,6 +352,8 @@ function computeFallbackSummary(list, condo, section) {
     totalPayments: 0,
     pendingPayments: 0,
     totalAmount: "0.00",
+    totalGroups: 0,
+    totalReports: 0,
   };
   if (section === "residents") {
     base.active = list.filter((r) => r.status === "ACTIVE").length;
@@ -315,6 +365,12 @@ function computeFallbackSummary(list, condo, section) {
     base.pendingPayments = list.filter((p) => p.status === "PENDING").length;
     const sum = list.reduce((a, p) => a + Number(p.amount || 0), 0);
     base.totalAmount = sum.toFixed(2);
+  } else if (section === "equb" || section === "iddir") {
+    base.totalGroups = list.length;
+  } else if (section === "reports") {
+    base.totalReports = list.length;
+  } else if (section === "community") {
+    base.totalGroups = list.length;
   }
   return base;
 }

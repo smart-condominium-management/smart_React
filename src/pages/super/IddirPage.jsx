@@ -1,7 +1,7 @@
 import { TableRow, TableCell, Typography, Chip } from "@mui/material";
 import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
-import { api } from "../../api/axios";
+import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney } from "../../utils/format";
 
@@ -9,7 +9,7 @@ export default function IddirPage() {
   const { t } = useLanguage();
 
   const fetchForCondo = (condoId) =>
-    api.get("/iddirs", { params: { condoId, page: 1, limit: 100 } });
+    superApi.listCondoIddirs(condoId, { page: 1, limit: 100 });
 
   return (
     <CondoDrilldown
@@ -17,7 +17,8 @@ export default function IddirPage() {
       section="iddir"
       columns={[t("name"), "Monthly Contribution", "Members", "Claims", t("status")]}
       fetchForCondo={fetchForCondo}
-      summaryFields={[{ key: "totalResidents", label: "Total groups" }]}
+      summaryFields={[{ key: "totalGroups", label: "Total groups" }]}
+      emptyDetailText="No Iddir groups for this condominium."
       renderRow={(i) => (
         <TableRow key={i.id} hover>
           <TableCell>

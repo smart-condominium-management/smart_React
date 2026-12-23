@@ -1,7 +1,7 @@
 import { TableRow, TableCell, Typography, Chip } from "@mui/material";
 import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
-import { api } from "../../api/axios";
+import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatDateTime } from "../../utils/format";
 
@@ -9,7 +9,7 @@ export default function ReportsPage() {
   const { t } = useLanguage();
 
   const fetchForCondo = (condoId) =>
-    api.get("/admin/reports", { params: { condoId, page: 1, limit: 100 } });
+    superApi.listCondoReports(condoId, { page: 1, limit: 100 });
 
   return (
     <CondoDrilldown
@@ -17,7 +17,8 @@ export default function ReportsPage() {
       section="reports"
       columns={["Title", "Category", "Priority", t("status"), "Created"]}
       fetchForCondo={fetchForCondo}
-      summaryFields={[{ key: "totalResidents", label: "Total reports" }]}
+      summaryFields={[{ key: "totalReports", label: "Total reports" }]}
+      emptyDetailText="No maintenance reports for this condominium."
       renderRow={(r) => (
         <TableRow key={r.id} hover>
           <TableCell>

@@ -120,12 +120,7 @@ export default function AnnouncementsPage() {
             </Button>
           </Box>
 
-          <Alert severity="info" sx={{ mb: 2 }}>
-            Prototype note: platform-wide announcements are stored under the
-            first active condominium (Phase 2 will add a dedicated platform
-            announcements table). To target a specific condominium, select it in
-            the form.
-          </Alert>
+          
 
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>

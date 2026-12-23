@@ -1,14 +1,14 @@
-import { TableRow, TableCell, Typography, Chip } from "@mui/material";
+import { TableRow, TableCell, Typography } from "@mui/material";
 import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
-import { api } from "../../api/axios";
+import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 
 export default function ResidentsPage() {
   const { t } = useLanguage();
 
   const fetchForCondo = (condoId) =>
-    api.get("/admin/residents", { params: { condoId, page: 1, limit: 100 } });
+    superApi.listCondoResidents(condoId, { page: 1, limit: 100 });
 
   return (
     <CondoDrilldown

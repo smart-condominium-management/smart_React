@@ -18,14 +18,30 @@ export const superApi = {
   removeAdmin: (id, userId) =>
     api.delete(`/super/condos/${id}/admins/${userId}`),
 
-  // Promotions
+  // Promotion Review
   listPromotions: (params = {}) => api.get("/super/promotions", { params }),
   reviewPromotion: (id, payload) =>
     api.post(`/super/promotions/${id}/review`, payload),
   markPromotionPaid: (id) => api.post(`/super/promotions/${id}/mark-paid`),
 
-  // Super Admin payments across all condos (new route from backend)
+  // Platform-wide payments (also kept for compatibility)
   listSuperPayments: (params = {}) => api.get("/super/payments", { params }),
+
+  // ---- Option B: dedicated Super Admin per-condo list endpoints ----
+  listCondoResidents: (id, params = {}) =>
+    api.get(`/super/condos/${id}/residents`, { params }),
+  listCondoPayments: (id, params = {}) =>
+    api.get(`/super/condos/${id}/payments`, { params }),
+  listCondoEqubs: (id, params = {}) =>
+    api.get(`/super/condos/${id}/equbs`, { params }),
+  listCondoIddirs: (id, params = {}) =>
+    api.get(`/super/condos/${id}/iddirs`, { params }),
+  listCondoReports: (id, params = {}) =>
+    api.get(`/super/condos/${id}/reports`, { params }),
+  listCondoRooms: (id, params = {}) =>
+    api.get(`/super/condos/${id}/rooms`, { params }),
+  listCondoLostFound: (id, params = {}) =>
+    api.get(`/super/condos/${id}/lost-found`, { params }),
 
   // Announcements CRUD (Super Admin)
   listSuperAnnouncements: (params = {}) =>
@@ -36,7 +52,5 @@ export const superApi = {
     api.patch(`/super/announcements/${id}`, payload),
   deleteSuperAnnouncement: (id) =>
     api.delete(`/super/announcements/${id}`),
-
-  // Fallback public/condo announcement list (read-only)
   listAnnouncements: (params = {}) => api.get("/announcements", { params }),
 };

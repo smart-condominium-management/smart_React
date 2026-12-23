@@ -1,7 +1,7 @@
 import { TableRow, TableCell, Typography } from "@mui/material";
 import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
-import { api } from "../../api/axios";
+import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney, formatDateTime } from "../../utils/format";
 
@@ -9,7 +9,7 @@ export default function PaymentsPage() {
   const { t } = useLanguage();
 
   const fetchForCondo = (condoId) =>
-    api.get("/admin/payments", { params: { condoId, page: 1, limit: 100 } });
+    superApi.listCondoPayments(condoId, { page: 1, limit: 100 });
 
   return (
     <CondoDrilldown

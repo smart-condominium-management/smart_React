@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TableRow, TableCell, Typography } from "@mui/material";
 import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
-import { api } from "../../api/axios";
+import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney, formatDateTime } from "../../utils/format";
 
@@ -11,13 +11,12 @@ export default function CommunityPage() {
   const [tab, setTab] = useState("rooms");
 
   const fetchRooms = (condoId) =>
-    api.get("/rooms", { params: { condoId, page: 1, limit: 100 } });
+    superApi.listCondoRooms(condoId, { page: 1, limit: 100 });
   const fetchLost = (condoId) =>
-    api.get("/lost-found", { params: { condoId, page: 1, limit: 100 } });
+    superApi.listCondoLostFound(condoId, { page: 1, limit: 100 });
 
   return (
     <div>
-      {/* Simple toggle above the drilldown */}
       <div style={{ padding: "8px 16px" }}>
         <button
           onClick={() => setTab("rooms")}
@@ -56,7 +55,8 @@ export default function CommunityPage() {
           section="community"
           columns={["Title", "Model", t("price"), "Block / Floor", t("status")]}
           fetchForCondo={fetchRooms}
-          summaryFields={[{ key: "totalResidents", label: "Listings" }]}
+          summaryFields={[{ key: "totalGroups", label: "Listings" }]}
+          emptyDetailText="No room listings for this condominium."
           renderRow={(r) => (
             <TableRow key={r.id} hover>
               <TableCell>
@@ -81,7 +81,8 @@ export default function CommunityPage() {
           section="community"
           columns={["Title", "Type", "Category", "Location", "Date", t("status")]}
           fetchForCondo={fetchLost}
-          summaryFields={[{ key: "totalResidents", label: "Items" }]}
+          summaryFields={[{ key: "totalGroups", label: "Items" }]}
+          emptyDetailText="No lost & found items for this condominium."
           renderRow={(it) => (
             <TableRow key={it.id} hover>
               <TableCell>
