@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
-import { Card, CardContent, Tabs, Tab, TableRow, TableCell, Typography } from "@mui/material";
-import Layout from "../../components/common/Layout";
-import MonitorTable from "../../components/common/MonitorTable";
+import { useState } from "react";
+import { TableRow, TableCell, Typography } from "@mui/material";
+import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
-import { superApi } from "../../api/super.api";
+import { api } from "../../api/axios";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney, formatDateTime } from "../../utils/format";
 
@@ -11,72 +10,53 @@ export default function CommunityPage() {
   const { t } = useLanguage();
   const [tab, setTab] = useState("rooms");
 
-  const [rooms, setRooms] = useState([]);
-  const [roomLoading, setRoomLoading] = useState(true);
-  const [roomError, setRoomError] = useState("");
-
-  const [items, setItems] = useState([]);
-  const [itemLoading, setItemLoading] = useState(true);
-  const [itemError, setItemError] = useState("");
-
-  async function loadRooms() {
-    setRoomLoading(true);
-    setRoomError("");
-    try {
-      const res = await superApi.listRooms({ page: 1, limit: 20 });
-      setRooms(Array.isArray(res.data) ? res.data : res.data?.data || []);
-    } catch (err) {
-      setRoomError(err.message || t("couldNotLoadRooms"));
-    } finally {
-      setRoomLoading(false);
-    }
-  }
-
-  async function loadItems() {
-    setItemLoading(true);
-    setItemError("");
-    try {
-      const res = await superApi.listLostFound({ page: 1, limit: 20 });
-      setItems(Array.isArray(res.data) ? res.data : res.data?.data || []);
-    } catch (err) {
-      setItemError(err.message || t("couldNotLoadLostFound"));
-    } finally {
-      setItemLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    if (tab === "rooms") loadRooms();
-    else loadItems();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  const fetchRooms = (condoId) =>
+    api.get("/rooms", { params: { condoId, page: 1, limit: 100 } });
+  const fetchLost = (condoId) =>
+    api.get("/lost-found", { params: { condoId, page: 1, limit: 100 } });
 
   return (
-    <Layout title={t("community")} subtitle={t("tagline")}>
-      <Card sx={{ borderRadius: 2.5, mb: 2 }}>
-        <CardContent sx={{ py: 0.5 }}>
-          <Tabs value={tab} onChange={(_, v) => setTab(v)}>
-            <Tab value="rooms" label={t("roomListings")} sx={{ fontWeight: 600 }} />
-            <Tab value="lostfound" label={t("lostAndFound")} sx={{ fontWeight: 600 }} />
-          </Tabs>
-        </CardContent>
-      </Card>
+    <div>
+      {/* Simple toggle above the drilldown */}
+      <div style={{ padding: "8px 16px" }}>
+        <button
+          onClick={() => setTab("rooms")}
+          style={{
+            marginRight: 8,
+            padding: "6px 12px",
+            fontWeight: 700,
+            background: tab === "rooms" ? "#E0A82E" : "transparent",
+            color: tab === "rooms" ? "#16191F" : "inherit",
+            border: "1px solid #E0A82E",
+            borderRadius: 6,
+            cursor: "pointer",
+          }}
+        >
+          Room Listings
+        </button>
+        <button
+          onClick={() => setTab("lostfound")}
+          style={{
+            padding: "6px 12px",
+            fontWeight: 700,
+            background: tab === "lostfound" ? "#E0A82E" : "transparent",
+            color: tab === "lostfound" ? "#16191F" : "inherit",
+            border: "1px solid #E0A82E",
+            borderRadius: 6,
+            cursor: "pointer",
+          }}
+        >
+          Lost & Found
+        </button>
+      </div>
 
       {tab === "rooms" ? (
-        <MonitorTable
-          columns={[
-            t("title"),
-            t("model"),
-            t("price"),
-            t("blockFloor"),
-            t("contact"),
-            t("status"),
-          ]}
-          rows={rooms}
-          loading={roomLoading}
-          error={roomError}
-          onRefresh={loadRooms}
-          endpointHint="GET /api/v1/rooms"
+        <CondoDrilldown
+          titleKey="community"
+          section="community"
+          columns={["Title", "Model", t("price"), "Block / Floor", t("status")]}
+          fetchForCondo={fetchRooms}
+          summaryFields={[{ key: "totalResidents", label: "Listings" }]}
           renderRow={(r) => (
             <TableRow key={r.id} hover>
               <TableCell>
@@ -89,26 +69,19 @@ export default function CommunityPage() {
               <TableCell>
                 {[r.blockName, r.floorNo].filter(Boolean).join(" · ") || "—"}
               </TableCell>
-              <TableCell>{r.contactPhone || "—"}</TableCell>
-              <TableCell><StatusChip status={r.status} /></TableCell>
+              <TableCell>
+                <StatusChip status={r.status} />
+              </TableCell>
             </TableRow>
           )}
         />
       ) : (
-        <MonitorTable
-          columns={[
-            t("title"),
-            t("type"),
-            t("category"),
-            t("location"),
-            t("date"),
-            t("status"),
-          ]}
-          rows={items}
-          loading={itemLoading}
-          error={itemError}
-          onRefresh={loadItems}
-          endpointHint="GET /api/v1/lost-found"
+        <CondoDrilldown
+          titleKey="community"
+          section="community"
+          columns={["Title", "Type", "Category", "Location", "Date", t("status")]}
+          fetchForCondo={fetchLost}
+          summaryFields={[{ key: "totalResidents", label: "Items" }]}
           renderRow={(it) => (
             <TableRow key={it.id} hover>
               <TableCell>
@@ -120,11 +93,13 @@ export default function CommunityPage() {
               <TableCell>{it.category || "—"}</TableCell>
               <TableCell>{it.location || "—"}</TableCell>
               <TableCell>{formatDateTime(it.dateLostFound)}</TableCell>
-              <TableCell><StatusChip status={it.status} /></TableCell>
+              <TableCell>
+                <StatusChip status={it.status} />
+              </TableCell>
             </TableRow>
           )}
         />
       )}
-    </Layout>
+    </div>
   );
 }
