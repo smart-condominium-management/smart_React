@@ -1,23 +1,18 @@
 import { useEffect, useState } from "react";
-import { Box, Drawer, IconButton, useMediaQuery } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
+import { Box, Drawer, useMediaQuery } from "@mui/material";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import { superApi } from "../../api/super.api";
-
-const DRAWER_WIDTH = 260;
 
 export default function Layout({ title, subtitle, counts, condoName, children }) {
   const [open, setOpen] = useState(false);
   const [liveCounts, setLiveCounts] = useState(counts || {});
   const isMobile = useMediaQuery("(max-width:900px)");
 
-  // Keep counts prop in sync if page passes explicit counts
   useEffect(() => {
     if (counts) setLiveCounts((c) => ({ ...c, ...counts }));
   }, [counts]);
 
-  // Silent background poll every 60s so badges stay fresh
   useEffect(() => {
     let active = true;
     async function poll() {
@@ -25,10 +20,28 @@ export default function Layout({ title, subtitle, counts, condoName, children })
         const res = await superApi.dashboard();
         const d = res.data || {};
         if (!active) return;
+
+        // Only promote `pendingPromotions` from dashboard.
+        // For `pendingPayments` we fetch realistic count from `/super/payments?status=PENDING`
+        let pendingPay = 0;
+        try {
+          const payRes = await superApi.listSuperPayments({
+            page: 1,
+            limit: 1,
+            status: "PENDING",
+          });
+          pendingPay =
+            payRes.data?.meta?.total ??
+            (Array.isArray(payRes.data?.data) ? payRes.data.data.length : 0) ??
+            0;
+        } catch {
+          pendingPay = d.pendingPayments ?? d.openPayments ?? 0;
+        }
+
         setLiveCounts((c) => ({
           ...c,
-          pendingPayments: d.pendingPayments ?? d.openPayments ?? d.pendingCount ?? c.pendingPayments,
-          pendingPromotions: d.pendingPromotions ?? c.pendingPromotions,
+          pendingPayments: pendingPay,
+          pendingPromotions: d.pendingPromotions ?? c.pendingPromotions ?? 0,
         }));
       } catch {
         // ignore background errors
@@ -44,12 +57,10 @@ export default function Layout({ title, subtitle, counts, condoName, children })
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
-      {/* Desktop sidebar */}
       {!isMobile && (
         <Sidebar counts={liveCounts} subtitle={condoName} />
       )}
 
-      {/* Mobile drawer */}
       {isMobile && (
         <Drawer open={open} onClose={() => setOpen(false)}>
           <Sidebar

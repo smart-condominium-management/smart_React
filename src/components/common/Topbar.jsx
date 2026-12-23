@@ -12,6 +12,7 @@ import {
   Tooltip,
   Badge,
   Divider,
+  keyframes,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
@@ -24,6 +25,14 @@ import { useThemeMode } from "../../context/ThemeModeContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { useNotifications } from "../../context/NotificationContext";
 import { LANGUAGES } from "../../utils/i18n";
+
+// Slow horizontal marquee: right -> left, single sentence
+const welcomeMarquee = keyframes`
+  0%   { transform: translateX(100%); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateX(-100%); opacity: 0; }
+`;
 
 export default function Topbar({ title, subtitle, onMenu }) {
   const { user, logout } = useAuth();
@@ -41,6 +50,8 @@ export default function Topbar({ title, subtitle, onMenu }) {
     .join("")
     .toUpperCase();
 
+  const welcomeText = `${t("welcomeTitle")}, ${user?.fullName || "Admin"}! — ${t("welcomeSubtitle")}`;
+
   return (
     <AppBar
       position="sticky"
@@ -52,14 +63,14 @@ export default function Topbar({ title, subtitle, onMenu }) {
         borderColor: "divider",
       }}
     >
-      <Toolbar sx={{ gap: 1.5, py: 0.5 }}>
-        {/* Hamburger — only shows on mobile because Layout passes onMenu then */}
+      <Toolbar sx={{ gap: 1.5, py: 0.5, position: "relative", overflow: "hidden" }}>
         {onMenu && (
           <IconButton edge="start" onClick={onMenu} size="small">
             <MenuIcon />
           </IconButton>
         )}
 
+        {/* Title + subtitle */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
             {title}
@@ -69,6 +80,31 @@ export default function Topbar({ title, subtitle, onMenu }) {
               {subtitle}
             </Typography>
           )}
+        </Box>
+
+        {/* Slow animated welcome message — single sentence */}
+        <Box
+          sx={{
+            display: { xs: "none", md: "block" },
+            width: 340,
+            overflow: "hidden",
+            position: "relative",
+            height: 24,
+            pointerEvents: "none",
+          }}
+        >
+          <Typography
+            variant="caption"
+            sx={{
+              position: "absolute",
+              whiteSpace: "nowrap",
+              fontWeight: 700,
+              color: "primary.main",
+              animation: `${welcomeMarquee} 18s linear infinite`,
+            }}
+          >
+            {welcomeText}
+          </Typography>
         </Box>
 
         {/* Language pills */}
@@ -110,7 +146,7 @@ export default function Topbar({ title, subtitle, onMenu }) {
           sx={{
             display: { xs: "none", md: "flex" },
             alignItems: "center",
-            gap: 0.6,
+            gap: 0.8,
             px: 1.1,
             py: 0.4,
             borderRadius: 3,
@@ -122,23 +158,30 @@ export default function Topbar({ title, subtitle, onMenu }) {
         >
           <Box
             sx={{
-              width: 7,
-              height: 7,
+              width: 8,
+              height: 8,
               borderRadius: "50%",
               bgcolor: "#3FB68B",
+              boxShadow: "0 0 0 0 rgba(63,182,139,0.6)",
+              animation: "pulseOnline 1.8s infinite",
+              "@keyframes pulseOnline": {
+                "0%": { boxShadow: "0 0 0 0 rgba(63,182,139,0.55)" },
+                "70%": { boxShadow: "0 0 0 8px rgba(63,182,139,0)" },
+                "100%": { boxShadow: "0 0 0 0 rgba(63,182,139,0)" },
+              },
             }}
           />
           {t("online")}
         </Box>
 
-        <Tooltip title={mode === "dark" ? t("lightMode") : t("darkMode")}>
+        <Tooltip title={mode === "dark" ? "Light mode" : "Dark mode"}>
           <IconButton onClick={toggle} size="small">
             {mode === "dark" ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
           </IconButton>
         </Tooltip>
 
         {/* Platform Activity Bell */}
-        <Tooltip title={t("platformActivity")}>
+        <Tooltip title="Platform activity">
           <IconButton
             size="small"
             onClick={(e) => {
@@ -165,14 +208,14 @@ export default function Topbar({ title, subtitle, onMenu }) {
         >
           <Box sx={{ px: 2, py: 1 }}>
             <Typography variant="subtitle2" fontWeight={700}>
-              {t("platformActivity")}
+              Platform Activity
             </Typography>
           </Box>
           <Divider />
           {notifications.length === 0 ? (
             <MenuItem disabled sx={{ py: 2 }}>
               <Typography variant="body2" color="text.secondary">
-                {t("noActivityYet")}
+                No activity yet
               </Typography>
             </MenuItem>
           ) : (
@@ -220,7 +263,7 @@ export default function Topbar({ title, subtitle, onMenu }) {
           </Avatar>
           <Box sx={{ display: { xs: "none", lg: "block" } }}>
             <Typography variant="body2" fontWeight={700} lineHeight={1.1}>
-              {user?.fullName || t("admin")}
+              {user?.fullName || "Admin"}
             </Typography>
             <Typography variant="caption" color="text.secondary">
               {t("superAdmin")}

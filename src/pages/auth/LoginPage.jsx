@@ -11,14 +11,28 @@ import {
   Typography,
   Alert,
   Link,
+  InputAdornment,
+  IconButton,
+  Fade,
+  keyframes,
 } from "@mui/material";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import { useAuth } from "../../context/AuthContext";
 import { useThemeMode } from "../../context/ThemeModeContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { LANGUAGES } from "../../utils/i18n";
 import Logo from "../../components/common/Logo";
+
+// Slow horizontal marquee: right -> left, single line
+const slideRightToLeft = keyframes`
+  0%   { transform: translateX(100%); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateX(-100%); opacity: 0; }
+`;
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -28,8 +42,9 @@ export default function LoginPage() {
   const location = useLocation();
   const from = location.state?.from?.pathname || "/super/dashboard";
 
-  const [phone, setPhone] = useState("+251911000001");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [slowHint, setSlowHint] = useState(false);
@@ -41,7 +56,6 @@ export default function LoginPage() {
     setSlowHint(false);
 
     const timer = setTimeout(() => setSlowHint(true), 5000);
-
     try {
       await login(phone.trim(), password);
       navigate(from, { replace: true });
@@ -64,6 +78,11 @@ export default function LoginPage() {
         bgcolor: "background.default",
         p: 2,
         position: "relative",
+        overflow: "hidden",
+        backgroundImage:
+          mode === "dark"
+            ? "radial-gradient(circle at 20% 20%, rgba(224,168,46,0.10), transparent 55%), radial-gradient(circle at 80% 80%, rgba(63,182,139,0.08), transparent 55%)"
+            : "radial-gradient(circle at 20% 20%, rgba(224,168,46,0.12), transparent 55%), radial-gradient(circle at 80% 80%, rgba(63,182,139,0.10), transparent 55%)",
       }}
     >
       {/* Top-right controls: Language + Theme */}
@@ -71,7 +90,7 @@ export default function LoginPage() {
         direction="row"
         spacing={1}
         alignItems="center"
-        sx={{ position: "absolute", top: 16, right: 16 }}
+        sx={{ position: "absolute", top: 16, right: 16, zIndex: 2 }}
       >
         <Box
           sx={{
@@ -120,75 +139,133 @@ export default function LoginPage() {
         </Button>
       </Stack>
 
-      <Card sx={{ width: 420, borderRadius: 3, boxShadow: 8 }}>
-        <CardContent sx={{ p: 4 }}>
-          <Stack spacing={1.5} alignItems="center" sx={{ mb: 3 }}>
-            <Logo size={48} />
-            <Typography variant="h6" fontWeight={800} sx={{ mt: 0.5 }}>
-              {t("appName")}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" align="center">
-              {t("adminSignIn")} · {t("tagline")}
-            </Typography>
-          </Stack>
+      {/* Infinite horizontal welcome marquee — single sentence, slow */}
+      <Box
+        sx={{
+          position: "absolute",
+          top: { xs: 56, md: 36 },
+          left: 0,
+          right: 0,
+          overflow: "hidden",
+          pointerEvents: "none",
+          zIndex: 1,
+        }}
+      >
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 800,
+            whiteSpace: "nowrap",
+            display: "inline-block",
+            color: "primary.main",
+            animation: `${slideRightToLeft} 26s linear infinite`,
+            letterSpacing: 0.5,
+            opacity: 0.85,
+          }}
+        >
+          {t("welcomeTitle")} — {t("welcomeSubtitle")}
+        </Typography>
+      </Box>
 
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
-
-          {slowHint && !error && (
-            <Alert severity="info" sx={{ mb: 2 }}>
-              Server is waking up (Render free tier). This can take up to a minute.
-            </Alert>
-          )}
-
-          <Box component="form" onSubmit={handleSubmit}>
-            <Stack spacing={2}>
-              <TextField
-                label={t("phoneNumber")}
-                placeholder="+251 900 000 001"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-                fullWidth
-              />
-              <TextField
-                label={t("password")}
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                fullWidth
-              />
-              <Button
-                type="submit"
-                variant="contained"
-                size="large"
-                fullWidth
-                disabled={submitting}
-                startIcon={
-                  submitting ? (
-                    <CircularProgress size={18} color="inherit" />
-                  ) : null
-                }
-              >
-                {submitting ? t("loading") : t("login")}
-              </Button>
-              <Link
-                component="button"
-                type="button"
-                variant="caption"
-                underline="hover"
-                sx={{ alignSelf: "center", color: "text.secondary" }}
-              >
-                {t("forgotPassword")}
-              </Link>
+      <Fade in timeout={500}>
+        <Card
+          sx={{
+            width: 430,
+            borderRadius: 3.5,
+            boxShadow: 12,
+            backdropFilter: "blur(8px)",
+            position: "relative",
+            zIndex: 2,
+          }}
+        >
+          <CardContent sx={{ p: 4 }}>
+            <Stack spacing={1.5} alignItems="center" sx={{ mb: 3 }}>
+              <Logo size={52} />
+              <Typography variant="h5" fontWeight={800}>
+                {t("welcomeTitle")}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" align="center">
+                {t("welcomeSubtitle")}
+              </Typography>
             </Stack>
-          </Box>
-        </CardContent>
-      </Card>
+
+            {error && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {error}
+              </Alert>
+            )}
+
+            {slowHint && !error && (
+              <Alert severity="info" sx={{ mb: 2 }}>
+                Server is waking up (Render free tier). This can take up to a minute.
+              </Alert>
+            )}
+
+            <Box component="form" onSubmit={handleSubmit}>
+              <Stack spacing={2}>
+                <TextField
+                  label={t("phoneNumber")}
+                  placeholder="+2519XXXXXXXX"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  required
+                  fullWidth
+                  autoComplete="tel"
+                />
+                <TextField
+                  label={t("password")}
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  fullWidth
+                  autoComplete="current-password"
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={() => setShowPassword((s) => !s)}
+                          edge="end"
+                          size="small"
+                        >
+                          {showPassword ? (
+                            <VisibilityOffOutlinedIcon fontSize="small" />
+                          ) : (
+                            <VisibilityOutlinedIcon fontSize="small" />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+                <Button
+                  type="submit"
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                  disabled={submitting}
+                  startIcon={
+                    submitting ? (
+                      <CircularProgress size={18} color="inherit" />
+                    ) : null
+                  }
+                >
+                  {submitting ? t("loading") : t("login")}
+                </Button>
+                <Link
+                  component="button"
+                  type="button"
+                  variant="caption"
+                  underline="hover"
+                  sx={{ alignSelf: "center", color: "text.secondary" }}
+                >
+                  {t("forgotPassword")}
+                </Link>
+              </Stack>
+            </Box>
+          </CardContent>
+        </Card>
+      </Fade>
     </Box>
   );
 }

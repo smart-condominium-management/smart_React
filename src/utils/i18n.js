@@ -139,7 +139,8 @@ export const TRANSLATIONS = {
     details: "Details",
     noAuditEntries: "No audit entries yet.",
     couldNotLoadAudit: "Could not load audit log.",
-
+welcomeTitle: "Welcome to Bete",
+welcomeSubtitle: "Your condominium, digitally connected",
     // ---- Notifications ----
     platformActivity: "Platform Activity",
     noActivityYet: "No activity yet",
@@ -283,6 +284,8 @@ export const TRANSLATIONS = {
     statusUpdateFailed: "ሁኔታውን ማዘመን አልተቻለም።",
     writeNotEnabled:
       "ይህ የመጻፍ አገልግሎት በባክኤንድ ላይ ገና አልተከፈተም። እባክዎ ለባክኤንድ ቡድን ያሳውቁ።",
+      welcomeTitle: "ወደ ቤቴ እንኳን በደህና መጡ",
+welcomeSubtitle: "ኮንዶሚኒየምዎ በዲጂታል ተገናኝቷል",
 
     registerCondominium: "ኮንዶሚኒየም መዝግብ",
     cancel: "ሰርዝ",
@@ -514,6 +517,9 @@ export const TRANSLATIONS = {
     assigning: "Ramachaa jira…",
     couldNotAssign: "Bulchaa ramaduun hin danda'amne.",
     adminAssigned: "Bulchaan ramadameera",
+
+    welcomeTitle: "Baga gara Bete dhuftan",
+welcomeSubtitle: "Koondominiyeemii keessan dijitaalaan walitti hidhame",
 
     pendingReview: "Gamaggama eegaa",
     approved: "Mirkanaa'e",
