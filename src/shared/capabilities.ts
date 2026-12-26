@@ -20,6 +20,12 @@ export const CAPABILITIES = {
   reportsDetail: true,
   reportsUpdate: true,
   reportsAssign: true,
+  equbsList: true,
+  equbCreate: true,
+  equbJoinRequestList: true,
+  equbJoinRequestApprove: true,
+  equbDraw: true,
+  equbClose: true,
   filesUpload: true,
 
   // Missing or unconfirmed on live server (keep disabled with "Not available yet")
@@ -33,7 +39,6 @@ export const CAPABILITIES = {
   equbRounds: false,
   equbStart: false,
   equbCancel: false,
-  equbJoinRequestList: false,
   equbJoinRequestReject: false,
   equbMarkPaid: false,
   iddirClaimReject: false,

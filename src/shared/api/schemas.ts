@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   AI_STATUSES,
   ANNOUNCEMENT_TYPES,
+  EQUB_MEMBER_STATUSES,
+  EQUB_STATUSES,
   LANGUAGES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
@@ -324,3 +326,70 @@ export const AdminReportDetailSchema = AdminReportItemSchema.extend({
   responses: z.array(ReportReplyItemSchema).optional(),
 });
 export type AdminReportDetail = z.infer<typeof AdminReportDetailSchema>;
+
+// ---------------------------------------------------------------- Equb (9h)
+export const AdminEqubItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  status: z.enum(EQUB_STATUSES),
+  contributionAmount: z.string(),
+  cycleDays: z.number().int(),
+  maxMembers: z.number().int(),
+  currentRound: z.number().int(),
+  memberCount: z.number().int(),
+});
+export type AdminEqubItem = z.infer<typeof AdminEqubItemSchema>;
+
+export const CreateEqubResponseSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(EQUB_STATUSES).optional(),
+  name: z.string().optional(),
+  nameEn: z.string().optional(),
+});
+export type CreateEqubResponse = z.infer<typeof CreateEqubResponseSchema>;
+
+export const EqubJoinRequestUserSchema = z.object({
+  id: z.string().min(1),
+  fullName: z.string(),
+  phoneNumber: z.string(),
+});
+
+export const EqubJoinRequestItemSchema = z.object({
+  id: z.string().min(1),
+  equbId: z.string().min(1),
+  userId: z.string().min(1),
+  status: z.enum(EQUB_MEMBER_STATUSES),
+  requestedAt: z.string(),
+  decidedAt: z.string().nullable().optional(),
+  decidedById: z.string().min(1).nullable().optional(),
+  joinedAt: z.string().nullable().optional(),
+  leftAt: z.string().nullable().optional(),
+  wonRound: z.number().int().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  user: EqubJoinRequestUserSchema,
+});
+export type EqubJoinRequestItem = z.infer<typeof EqubJoinRequestItemSchema>;
+
+export const ApproveEqubMemberResponseSchema = z.object({
+  id: z.string().min(1),
+  equbId: z.string().min(1).optional(),
+  userId: z.string().min(1).optional(),
+  status: z.enum(EQUB_MEMBER_STATUSES),
+});
+export type ApproveEqubMemberResponse = z.infer<typeof ApproveEqubMemberResponseSchema>;
+
+export const DrawEqubWinnerResponseSchema = z.object({
+  roundNo: z.number().int(),
+  winnerId: z.string().min(1),
+  winnerName: z.string(),
+  payoutAmount: z.string(),
+  message: z.string(),
+});
+export type DrawEqubWinnerResponse = z.infer<typeof DrawEqubWinnerResponseSchema>;
+
+export const CloseEqubResponseSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(EQUB_STATUSES).optional(),
+});
+export type CloseEqubResponse = z.infer<typeof CloseEqubResponseSchema>;
