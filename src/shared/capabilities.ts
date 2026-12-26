@@ -33,6 +33,10 @@ export const CAPABILITIES = {
   iddirGenerateDues: true,
   iddirClaimsList: true,
   iddirClaimApprove: true,
+  blocksList: true,
+  blocksCreate: true,
+  unitsList: true,
+  unitsCreate: true,
   filesUpload: true,
 
   // Missing or unconfirmed on live server (keep disabled with "Not available yet")

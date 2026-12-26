@@ -482,3 +482,46 @@ export const IddirClaimItemSchema = z.object({
   claimant: IddirClaimantSchema.nullable().optional(),
 });
 export type IddirClaimItem = z.infer<typeof IddirClaimItemSchema>;
+
+// ---------------------------------------------------------------- Blocks & Units (9f)
+export const AdminBlockItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  floors: z.number().int().nullable().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+  _count: z.object({
+    units: z.number().int(),
+  }),
+});
+export type AdminBlockItem = z.infer<typeof AdminBlockItemSchema>;
+
+export const CreateBlockResponseSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  floors: z.number().int().nullable().optional(),
+});
+export type CreateBlockResponse = z.infer<typeof CreateBlockResponseSchema>;
+
+export const AdminUnitItemSchema = z.object({
+  id: z.string().min(1),
+  blockId: z.string().min(1),
+  floorNo: z.number().int(),
+  unitNo: z.string(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+  block: z
+    .object({
+      name: z.string(),
+    })
+    .optional(),
+});
+export type AdminUnitItem = z.infer<typeof AdminUnitItemSchema>;
+
+export const CreateUnitResponseSchema = z.object({
+  id: z.string().min(1),
+  blockId: z.string().min(1),
+  floorNo: z.number().int(),
+  unitNo: z.string(),
+});
+export type CreateUnitResponse = z.infer<typeof CreateUnitResponseSchema>;

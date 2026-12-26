@@ -6,4 +6,6 @@ export const queryKeys = {
   reports: ['admin', 'reports'] as const,
   equbs: ['admin', 'equbs'] as const,
   iddir: ['admin', 'iddir'] as const,
+  blocks: ['admin', 'blocks'] as const,
+  units: ['admin', 'units'] as const,
 } as const;
