@@ -37,6 +37,12 @@ export const CAPABILITIES = {
   blocksCreate: true,
   unitsList: true,
   unitsCreate: true,
+  roomsList: true,
+  roomsCreate: true,
+  roomsUpdateStatus: true,
+  lostFoundList: true,
+  lostFoundUpdateStatus: true,
+  promotionsSubmit: true,
   filesUpload: true,
 
   // Missing or unconfirmed on live server (keep disabled with "Not available yet")

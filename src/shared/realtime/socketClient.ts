@@ -14,6 +14,10 @@ const EVENT_QUERY_INVALIDATIONS: ReadonlyArray<{
   { event: 'announcement:published', targets: [queryKeys.announcements, queryKeys.dashboard] },
   { event: 'equb:winner_drawn', targets: [queryKeys.equbs, queryKeys.dashboard] },
   { event: 'iddir:claim_approved', targets: [queryKeys.iddir, queryKeys.dashboard] },
+  { event: 'room:created', targets: [queryKeys.rooms, queryKeys.dashboard] },
+  { event: 'room:updated', targets: [queryKeys.rooms, queryKeys.dashboard] },
+  { event: 'lost-found:created', targets: [queryKeys.lostFound, queryKeys.dashboard] },
+  { event: 'lost-found:updated', targets: [queryKeys.lostFound, queryKeys.dashboard] },
 ];
 
 let socket: Socket | null = null;

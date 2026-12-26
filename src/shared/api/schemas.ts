@@ -9,12 +9,19 @@ import {
   IDDIR_MEMBER_STATUSES,
   IDDIR_STATUSES,
   LANGUAGES,
+  LOST_FOUND_CATEGORIES,
+  LOST_FOUND_STATUSES,
+  LOST_FOUND_TYPES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  PROMOTION_PAYMENT_STATUSES,
+  PROMOTION_STATUSES,
   REPORT_CATEGORIES,
   REPORT_PRIORITIES,
   REPORT_STATUSES,
   ROLES,
+  ROOM_LISTING_STATUSES,
+  ROOM_MODELS,
   USER_STATUSES,
 } from '../enums';
 import type { paths } from './openapi.types';
@@ -525,3 +532,64 @@ export const CreateUnitResponseSchema = z.object({
   unitNo: z.string(),
 });
 export type CreateUnitResponse = z.infer<typeof CreateUnitResponseSchema>;
+
+// ---------------------------------------------------------------- Community (9i)
+export const RoomListingItemSchema = z.object({
+  id: z.string().min(1),
+  posterId: z.string().min(1).optional(),
+  model: z.enum(ROOM_MODELS),
+  price: z.string(),
+  originalLang: z.enum(LANGUAGES),
+  titleAm: z.string().nullable().optional(),
+  titleOm: z.string().nullable().optional(),
+  titleEn: z.string().nullable().optional(),
+  descriptionAm: z.string().nullable().optional(),
+  descriptionOm: z.string().nullable().optional(),
+  descriptionEn: z.string().nullable().optional(),
+  blockName: z.string().nullable().optional(),
+  floorNo: z.number().int().nullable().optional(),
+  photos: z.array(z.string()).optional(),
+  contactPhone: z.string(),
+  status: z.enum(ROOM_LISTING_STATUSES),
+  expiresAt: z.string().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type RoomListingItem = z.infer<typeof RoomListingItemSchema>;
+
+export const LostFoundReporterSchema = z.object({
+  fullName: z.string(),
+});
+
+export const LostFoundItemSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(LOST_FOUND_TYPES),
+  reporterId: z.string().min(1).optional(),
+  category: z.enum(LOST_FOUND_CATEGORIES),
+  originalLang: z.enum(LANGUAGES),
+  titleAm: z.string().nullable().optional(),
+  titleOm: z.string().nullable().optional(),
+  titleEn: z.string().nullable().optional(),
+  descriptionAm: z.string().nullable().optional(),
+  descriptionOm: z.string().nullable().optional(),
+  descriptionEn: z.string().nullable().optional(),
+  photoUrl: z.string().nullable().optional(),
+  location: z.string().nullable().optional(),
+  dateLostFound: z.string(),
+  status: z.enum(LOST_FOUND_STATUSES),
+  claimedById: z.string().min(1).nullable().optional(),
+  claimVerified: z.boolean().optional(),
+  verifiedById: z.string().min(1).nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  reporter: LostFoundReporterSchema.nullable().optional(),
+});
+export type LostFoundItem = z.infer<typeof LostFoundItemSchema>;
+
+export const CreatePromotionResponseSchema = z.object({
+  id: z.string().min(1),
+  businessName: z.string().optional(),
+  status: z.enum(PROMOTION_STATUSES).optional(),
+  paymentStatus: z.enum(PROMOTION_PAYMENT_STATUSES).optional(),
+});
+export type CreatePromotionResponse = z.infer<typeof CreatePromotionResponseSchema>;

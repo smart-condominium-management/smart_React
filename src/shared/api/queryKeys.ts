@@ -8,4 +8,6 @@ export const queryKeys = {
   iddir: ['admin', 'iddir'] as const,
   blocks: ['admin', 'blocks'] as const,
   units: ['admin', 'units'] as const,
+  rooms: ['admin', 'rooms'] as const,
+  lostFound: ['admin', 'lost-found'] as const,
 } as const;
