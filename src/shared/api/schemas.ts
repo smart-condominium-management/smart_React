@@ -4,6 +4,10 @@ import {
   ANNOUNCEMENT_TYPES,
   EQUB_MEMBER_STATUSES,
   EQUB_STATUSES,
+  IDDIR_CLAIM_STATUSES,
+  IDDIR_CLAIM_TYPES,
+  IDDIR_MEMBER_STATUSES,
+  IDDIR_STATUSES,
   LANGUAGES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
@@ -393,3 +397,88 @@ export const CloseEqubResponseSchema = z.object({
   status: z.enum(EQUB_STATUSES).optional(),
 });
 export type CloseEqubResponse = z.infer<typeof CloseEqubResponseSchema>;
+
+// ---------------------------------------------------------------- Iddir & Claims (9g)
+export const AdminIddirItemSchema = z.object({
+  id: z.string().min(1),
+  leaderId: z.string().min(1).nullable().optional(),
+  name: z.string(),
+  description: z.string().nullable().optional(),
+  monthlyContribution: z.string(),
+  status: z.enum(IDDIR_STATUSES),
+  startedAt: z.string().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  _count: z.object({
+    members: z.number().int(),
+  }),
+});
+export type AdminIddirItem = z.infer<typeof AdminIddirItemSchema>;
+
+export const CreateIddirResponseSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().optional(),
+  status: z.enum(IDDIR_STATUSES).optional(),
+});
+export type CreateIddirResponse = z.infer<typeof CreateIddirResponseSchema>;
+
+export const IddirJoinRequestUserSchema = z.object({
+  id: z.string().min(1).optional(),
+  fullName: z.string(),
+  phoneNumber: z.string(),
+});
+
+export const IddirJoinRequestItemSchema = z.object({
+  id: z.string().min(1),
+  iddirId: z.string().min(1),
+  userId: z.string().min(1),
+  status: z.enum(IDDIR_MEMBER_STATUSES),
+  requestedAt: z.string(),
+  decidedAt: z.string().nullable().optional(),
+  decidedById: z.string().min(1).nullable().optional(),
+  joinedAt: z.string().nullable().optional(),
+  leftAt: z.string().nullable().optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+  user: IddirJoinRequestUserSchema,
+});
+export type IddirJoinRequestItem = z.infer<typeof IddirJoinRequestItemSchema>;
+
+export const ApproveIddirMemberResponseSchema = z.object({
+  id: z.string().min(1),
+  iddirId: z.string().min(1).optional(),
+  userId: z.string().min(1).optional(),
+  status: z.enum(IDDIR_MEMBER_STATUSES),
+});
+export type ApproveIddirMemberResponse = z.infer<typeof ApproveIddirMemberResponseSchema>;
+
+export const GenerateDuesResponseSchema = z.object({
+  message: z.string(),
+  batchId: z.string().min(1),
+});
+export type GenerateDuesResponse = z.infer<typeof GenerateDuesResponseSchema>;
+
+export const IddirClaimantSchema = z.object({
+  fullName: z.string(),
+  phoneNumber: z.string().nullable().optional(),
+});
+
+export const IddirClaimItemSchema = z.object({
+  id: z.string().min(1),
+  iddirId: z.string().min(1),
+  claimantId: z.string().min(1),
+  type: z.enum(IDDIR_CLAIM_TYPES),
+  reason: z.string(),
+  description: z.string().nullable().optional(),
+  documentUrl: z.string().nullable().optional(),
+  amountRequested: z.string(),
+  amountApproved: z.string().nullable().optional(),
+  status: z.enum(IDDIR_CLAIM_STATUSES),
+  decidedById: z.string().min(1).nullable().optional(),
+  decidedAt: z.string().nullable().optional(),
+  adminNote: z.string().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  claimant: IddirClaimantSchema.nullable().optional(),
+});
+export type IddirClaimItem = z.infer<typeof IddirClaimItemSchema>;

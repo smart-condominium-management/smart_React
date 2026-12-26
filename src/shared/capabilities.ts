@@ -26,6 +26,13 @@ export const CAPABILITIES = {
   equbJoinRequestApprove: true,
   equbDraw: true,
   equbClose: true,
+  iddirsList: true,
+  iddirCreate: true,
+  iddirPendingJoinList: true,
+  iddirMemberApprove: true,
+  iddirGenerateDues: true,
+  iddirClaimsList: true,
+  iddirClaimApprove: true,
   filesUpload: true,
 
   // Missing or unconfirmed on live server (keep disabled with "Not available yet")
@@ -42,7 +49,6 @@ export const CAPABILITIES = {
   equbJoinRequestReject: false,
   equbMarkPaid: false,
   iddirClaimReject: false,
-  iddirPendingJoinList: false,
   iddirMarkPaid: false,
   reportReply: false,
   staffListForAssign: false,

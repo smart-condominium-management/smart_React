@@ -54,3 +54,23 @@ export function normalizeMoneyString(value: string): string {
   const frac = (rawFrac + '00').slice(0, 2);
   return `${normalizedInt}.${frac}`;
 }
+
+/**
+ * Compares two valid positive decimal money strings without Number/parseFloat.
+ * Returns 1 if a > b, -1 if a < b, 0 if equal.
+ */
+export function compareMoneyStrings(a: string, b: string): -1 | 0 | 1 {
+  const [intA = '0', fracA = '00'] = normalizeMoneyString(a).split('.');
+  const [intB = '0', fracB = '00'] = normalizeMoneyString(b).split('.');
+
+  if (intA.length !== intB.length) {
+    return intA.length > intB.length ? 1 : -1;
+  }
+  if (intA !== intB) {
+    return intA > intB ? 1 : -1;
+  }
+  if (fracA !== fracB) {
+    return fracA > fracB ? 1 : -1;
+  }
+  return 0;
+}
