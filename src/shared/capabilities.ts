@@ -16,6 +16,10 @@ export const CAPABILITIES = {
   announcementsPreview: true,
   announcementsPublish: true,
   announcementsReadStats: true,
+  reportsList: true,
+  reportsDetail: true,
+  reportsUpdate: true,
+  reportsAssign: true,
   filesUpload: true,
 
   // Missing or unconfirmed on live server (keep disabled with "Not available yet")

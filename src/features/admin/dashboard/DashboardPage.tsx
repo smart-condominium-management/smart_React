@@ -52,14 +52,17 @@ export function DashboardPage() {
   const dashboardQuery = useAdminDashboardQuery();
   const announcementsQuery = useAnnouncementsQuery();
 
+  // Rule: select only from announcements that have a publishedAt timestamp,
+  // choosing the newest item strictly by numeric Date.parse(publishedAt).
   const latestAnnouncement = useMemo(() => {
-    const items = announcementsQuery.data ?? [];
-    if (items.length === 0) {
+    const published = (announcementsQuery.data ?? []).filter(
+      (item): item is typeof item & { publishedAt: string } =>
+        typeof item.publishedAt === 'string' && !Number.isNaN(Date.parse(item.publishedAt)),
+    );
+    if (published.length === 0) {
       return null;
     }
-    return [...items].sort((a, b) =>
-      (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt),
-    )[0];
+    return [...published].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0];
   }, [announcementsQuery.data]);
 
   const readStatsQuery = useAnnouncementReadStatsQuery(latestAnnouncement?.id ?? null);

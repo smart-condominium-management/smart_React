@@ -5,6 +5,9 @@ import {
   LANGUAGES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  REPORT_CATEGORIES,
+  REPORT_PRIORITIES,
+  REPORT_STATUSES,
   ROLES,
   USER_STATUSES,
 } from '../enums';
@@ -267,3 +270,57 @@ export const AnnouncementReadStatsSchema = z.object({
   readPercentage: z.number(),
 });
 export type AnnouncementReadStats = z.infer<typeof AnnouncementReadStatsSchema>;
+
+// ---------------------------------------------------------------- Maintenance Reports (9e)
+export const ReportReporterSchema = z.object({
+  fullName: z.string(),
+  phoneNumber: z.string().nullable().optional(),
+});
+
+export const ReportReplyItemSchema = z
+  .object({
+    id: z.string().min(1).optional(),
+    message: z.string().optional(),
+    body: z.string().optional(),
+    isAdminResponse: z.boolean().optional(),
+    createdAt: z.string().optional(),
+    author: z
+      .object({
+        fullName: z.string().optional(),
+        roles: z.array(z.string()).optional(),
+      })
+      .nullable()
+      .optional(),
+  })
+  .passthrough();
+export type ReportReplyItem = z.infer<typeof ReportReplyItemSchema>;
+
+export const AdminReportItemSchema = z.object({
+  id: z.string().min(1),
+  reporterId: z.string().min(1).optional(),
+  unitId: z.string().min(1).nullable().optional(),
+  title: z.string(),
+  description: z.string(),
+  photoUrl: z.string().nullable().optional(),
+  originalLang: z.enum(LANGUAGES),
+  category: z.enum(REPORT_CATEGORIES),
+  priority: z.enum(REPORT_PRIORITIES),
+  status: z.enum(REPORT_STATUSES),
+  assignedToId: z.string().min(1).nullable().optional(),
+  resolutionNotes: z.string().nullable().optional(),
+  resolvedAt: z.string().nullable().optional(),
+  aiStatus: z.enum(AI_STATUSES),
+  aiCategory: z.enum(REPORT_CATEGORIES).nullable().optional(),
+  aiPriority: z.enum(REPORT_PRIORITIES).nullable().optional(),
+  aiConfidence: z.number().nullable().optional(),
+  aiReason: z.string().nullable().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  reporter: ReportReporterSchema.nullable().optional(),
+});
+export type AdminReportItem = z.infer<typeof AdminReportItemSchema>;
+
+export const AdminReportDetailSchema = AdminReportItemSchema.extend({
+  responses: z.array(ReportReplyItemSchema).optional(),
+});
+export type AdminReportDetail = z.infer<typeof AdminReportDetailSchema>;
