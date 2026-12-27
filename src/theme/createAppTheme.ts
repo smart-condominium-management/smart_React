@@ -128,6 +128,48 @@ export function createAppTheme(mode: PaletteMode): Theme {
           },
         },
       },
+      MuiTab: {
+        styleOverrides: {
+          root: {
+            '&.Mui-selected': {
+              color: tokens.goldText,
+            },
+          },
+        },
+      },
+      MuiTabs: {
+        styleOverrides: {
+          indicator: {
+            backgroundColor: tokens.goldText,
+          },
+        },
+      },
+      MuiChip: {
+        styleOverrides: {
+          outlinedPrimary: {
+            color: tokens.goldText,
+            borderColor: tokens.goldText,
+          },
+        },
+      },
+      MuiInputLabel: {
+        styleOverrides: {
+          root: {
+            '&.Mui-focused': {
+              color: tokens.goldText,
+            },
+          },
+        },
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: tokens.goldText,
+            },
+          },
+        },
+      },
     },
   });
 }

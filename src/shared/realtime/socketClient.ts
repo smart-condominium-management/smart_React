@@ -36,6 +36,10 @@ function resolveSocketOrigin(): string {
   if (import.meta.env.DEV && baseUrl.startsWith('/') && typeof window !== 'undefined') {
     return window.location.origin;
   }
+  const configuredSocketOrigin = (import.meta.env.VITE_SOCKET_ORIGIN || '').replace(/\/+$/, '');
+  if (configuredSocketOrigin) {
+    return configuredSocketOrigin;
+  }
   const configuredOrigin = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/+$/, '');
   if (configuredOrigin) {
     return configuredOrigin;
