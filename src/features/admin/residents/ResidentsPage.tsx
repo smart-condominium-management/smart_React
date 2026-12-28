@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState, type SyntheticEvent } from 'react';
-import { t, translateEnum } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import {
   ApiError,
   getErrorMessageKey,
@@ -63,6 +63,7 @@ const EMPTY_MESSAGE_KEYS: Record<UserStatus, { titleKey: string; descriptionKey:
 };
 
 export function ResidentsPage() {
+  const { t, translateEnum } = useLanguage();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
@@ -147,7 +148,7 @@ export function ResidentsPage() {
         render: (row) => formatDateTime(row.createdAt),
       },
     ],
-    [],
+    [t, translateEnum],
   );
 
   const handleTabChange = (_event: SyntheticEvent, nextStatus: UserStatus) => {

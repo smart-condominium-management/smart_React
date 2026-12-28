@@ -3,6 +3,7 @@ import axios, {
   type AxiosRequestConfig,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import { getLanguage } from '../../i18n/translator';
 import { ApiError, parseApiError } from './errors';
 import { LoginResponseSchema, type LoginResponse } from './schemas';
 import { trackRequestEnd, trackRequestStart } from './serverStatus';
@@ -45,7 +46,6 @@ export const apiClient = axios.create({
   timeout: REQUEST_TIMEOUT_MS,
   headers: {
     'X-Client-App': 'react-web',
-    'Accept-Language': 'EN',
   },
 });
 
@@ -56,8 +56,12 @@ const refreshHttp = axios.create({
   headers: {
     'Content-Type': 'application/json',
     'X-Client-App': 'react-web',
-    'Accept-Language': 'EN',
   },
+});
+
+refreshHttp.interceptors.request.use((config) => {
+  config.headers.set('Accept-Language', getLanguage());
+  return config;
 });
 
 let refreshPromise: Promise<LoginResponse> | null = null;
@@ -109,7 +113,7 @@ async function performSingleFlightRefresh(): Promise<string> {
 apiClient.interceptors.request.use((config) => {
   const tracked = config as TrackedRequestConfig;
   tracked.headers.set('X-Client-App', 'react-web');
-  tracked.headers.set('Accept-Language', 'EN');
+  tracked.headers.set('Accept-Language', getLanguage());
 
   const token = getAccessToken();
   tracked._sentAccessToken = token;

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getLanguage } from '../../../i18n';
 import {
   apiClient,
   CreatePromotionResponseSchema,
@@ -36,13 +37,20 @@ interface TrilingualRecord {
 export function resolveTrilingualField(
   item: TrilingualRecord,
   kind: 'title' | 'description',
+  preferredLanguage: Language = getLanguage(),
 ): string | null {
   const slots: Record<Language, string | null | undefined> =
     kind === 'title'
       ? { EN: item.titleEn, AM: item.titleAm, OM: item.titleOm }
       : { EN: item.descriptionEn, AM: item.descriptionAm, OM: item.descriptionOm };
 
-  const candidates = [slots.EN, slots[item.originalLang], slots.AM, slots.OM];
+  const candidates = [
+    slots[preferredLanguage],
+    slots[item.originalLang],
+    slots.AM,
+    slots.OM,
+    slots.EN,
+  ];
 
   for (const value of candidates) {
     if (typeof value === 'string' && value.trim().length > 0) {

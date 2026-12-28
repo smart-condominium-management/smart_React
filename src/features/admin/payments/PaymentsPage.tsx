@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState, type SyntheticEvent } from 'react';
-import { t } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import {
   ApiError,
   getErrorMessageKey,
@@ -57,6 +57,7 @@ const EMPTY_MESSAGE_KEYS: Record<PaymentStatus, { titleKey: string; descriptionK
 };
 
 export function PaymentsPage() {
+  const { t, translateEnum } = useLanguage();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
@@ -103,7 +104,7 @@ export function PaymentsPage() {
     [loadedRows, selectedPaymentId],
   );
 
-  const columns = useMemo(() => createPaymentColumns(), []);
+  const columns = useMemo(() => createPaymentColumns(t, translateEnum), [t, translateEnum]);
 
   const handleTabChange = (_event: SyntheticEvent, nextStatus: PaymentStatus) => {
     setStatusTab(nextStatus);

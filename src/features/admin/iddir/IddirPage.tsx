@@ -2,7 +2,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Box, Button, Grid, Typography } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { t, translateEnum } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import {
   ApiError,
   getErrorMessageKey,
@@ -38,6 +38,7 @@ import {
 } from './iddirQuery';
 
 export function IddirPage() {
+  const { t, translateEnum } = useLanguage();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
@@ -117,7 +118,7 @@ export function IddirPage() {
         render: (row) => formatDateTime(row.startedAt ?? row.createdAt),
       },
     ],
-    [],
+    [t, translateEnum],
   );
 
   const handleCreateSubmit = async (input: CreateIddirInput) => {

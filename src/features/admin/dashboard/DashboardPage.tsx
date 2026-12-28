@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { useMemo, type ReactNode } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { t, translateAuditAction, translateEnum } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import { ApiError, getErrorMessageKey } from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
 import { formatDateTime, formatMoney } from '../../../shared/format';
@@ -45,6 +45,7 @@ interface StatCardItem {
 }
 
 export function DashboardPage() {
+  const { t, translateAuditAction, translateEnum } = useLanguage();
   const navigate = useNavigate();
   const canDashboard = isCapabilityEnabled('dashboard');
   const canReadStats = isCapabilityEnabled('announcementsReadStats');
@@ -66,7 +67,7 @@ export function DashboardPage() {
   }, [announcementsQuery.data]);
 
   const readStatsQuery = useAnnouncementReadStatsQuery(latestAnnouncement?.id ?? null);
-  const paymentColumns = useMemo(() => createPaymentColumns(), []);
+  const paymentColumns = useMemo(() => createPaymentColumns(t, translateEnum), [t, translateEnum]);
 
   if (!canDashboard) {
     return (

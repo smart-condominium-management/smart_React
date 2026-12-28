@@ -22,6 +22,7 @@ import {
 } from '../../shared/api';
 import { isValidEthiopianPhone, normalizeEthiopianPhone } from './phone';
 import { useAuth } from './useAuth';
+import { LanguageSwitcher } from '../../shared/ui';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -120,26 +121,29 @@ export function LoginPage() {
         }}
       >
         <Stack spacing={2.5} component="form" onSubmit={(e) => void handleSubmit(e)} noValidate>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box
-              sx={{
-                width: 38,
-                height: 38,
-                borderRadius: 1.5,
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 700,
-                fontSize: '1.05rem',
-              }}
-            >
-              {t('app.brandInitial')}
-            </Box>
-            <Typography variant="h6" fontWeight={700}>
-              {t('app.brand')}
-            </Typography>
+          <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="space-between">
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Box
+                sx={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 1.5,
+                  bgcolor: 'primary.main',
+                  color: 'primary.contrastText',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                  fontSize: '1.05rem',
+                }}
+              >
+                {t('app.brandInitial')}
+              </Box>
+              <Typography variant="h6" fontWeight={700}>
+                {t('app.brand')}
+              </Typography>
+            </Stack>
+            <LanguageSwitcher />
           </Stack>
 
           <Box>

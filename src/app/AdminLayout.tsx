@@ -47,7 +47,14 @@ import { ApiError, getErrorMessageKey } from '../shared/api';
 import { isCapabilityEnabled } from '../shared/capabilities';
 import { formatDateTime } from '../shared/format';
 import { useRealtimeStatus, type RealtimeConnectionState } from '../shared/realtime';
-import { ConfirmDialog, EmptyState, ErrorState, LoadingState, NotAvailable } from '../shared/ui';
+import {
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  LanguageSwitcher,
+  LoadingState,
+  NotAvailable,
+} from '../shared/ui';
 import {
   DESIGN_TOKENS,
   DESKTOP_MIN_WIDTH_PX,
@@ -435,6 +442,8 @@ export function AdminLayout() {
                 )}
               </Box>
             </Popover>
+
+            <LanguageSwitcher />
 
             <IconButton
               aria-label={t('header.themeMenuLabel')}

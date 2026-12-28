@@ -21,7 +21,7 @@ import {
   getServerWaking,
   subscribeServerWaking,
 } from '../../shared/api';
-import { useToast } from '../../shared/ui';
+import { LanguageSwitcher, useToast } from '../../shared/ui';
 import { useAuth } from './useAuth';
 import { getDefaultHomeRoute } from './authService';
 
@@ -131,14 +131,22 @@ export function ChangePasswordPage() {
     >
       <Paper variant="outlined" sx={{ width: '100%', maxWidth: 420, p: 4, borderRadius: 3 }}>
         <Stack spacing={2.5} component="form" onSubmit={(e) => void handleSubmit(e)} noValidate>
-          <Box>
-            <Typography variant="h6" fontWeight={700}>
-              {t('auth.changePasswordTitle')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              {t('auth.changePasswordSubtitle')}
-            </Typography>
-          </Box>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            alignItems="flex-start"
+            justifyContent="space-between"
+          >
+            <Box>
+              <Typography variant="h6" fontWeight={700}>
+                {t('auth.changePasswordTitle')}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                {t('auth.changePasswordSubtitle')}
+              </Typography>
+            </Box>
+            <LanguageSwitcher />
+          </Stack>
 
           {isForced ? <Alert severity="info">{t('auth.changePasswordForcedNote')}</Alert> : null}
 

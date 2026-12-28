@@ -1,7 +1,7 @@
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Box, Button, Chip, MenuItem, Select, Stack, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
-import { t, translateEnum } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import {
   ApiError,
   getErrorMessageKey,
@@ -37,6 +37,7 @@ import {
 import { SubmitOfferCard } from './SubmitOfferCard';
 
 export function CommunityPage() {
+  const { language, t, translateEnum } = useLanguage();
   const { showToast } = useToast();
 
   const [addRoomOpen, setAddRoomOpen] = useState(false);
@@ -110,7 +111,7 @@ export function CommunityPage() {
         id: 'title',
         label: t('pages.community.lostFound.columns.title'),
         render: (row) => {
-          const resolvedTitle = resolveTrilingualField(row, 'title') ?? '—';
+          const resolvedTitle = resolveTrilingualField(row, 'title', language) ?? '—';
           return (
             <Box>
               <Typography variant="body2" fontWeight={600}>
@@ -175,7 +176,7 @@ export function CommunityPage() {
               value={row.status}
               disabled={!canUpdateLostFound || updatingLostFoundId === row.id}
               inputProps={{
-                'aria-label': `${t('pages.community.lostFound.statusUpdateAriaLabel')} ${resolveTrilingualField(row, 'title') ?? row.id}`,
+                'aria-label': `${t('pages.community.lostFound.statusUpdateAriaLabel')} ${resolveTrilingualField(row, 'title', language) ?? row.id}`,
               }}
               onChange={(event) =>
                 void handleLostFoundStatusChange(row.id, event.target.value as LostFoundStatus)
@@ -198,7 +199,7 @@ export function CommunityPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [canUpdateLostFound, updatingLostFoundId],
+    [canUpdateLostFound, language, t, translateEnum, updatingLostFoundId],
   );
 
   const roomColumns = useMemo<readonly DataTableColumn<RoomListingItem>[]>(
@@ -207,7 +208,7 @@ export function CommunityPage() {
         id: 'title',
         label: t('pages.community.rooms.columns.title'),
         render: (row) => {
-          const resolvedTitle = resolveTrilingualField(row, 'title') ?? '—';
+          const resolvedTitle = resolveTrilingualField(row, 'title', language) ?? '—';
           const locationMeta =
             row.blockName && row.floorNo != null
               ? t('pages.community.rooms.floorLocationMeta', {
@@ -277,7 +278,7 @@ export function CommunityPage() {
               value={row.status}
               disabled={!canUpdateRoom || updatingRoomId === row.id}
               inputProps={{
-                'aria-label': `${t('pages.community.rooms.statusUpdateAriaLabel')} ${resolveTrilingualField(row, 'title') ?? row.id}`,
+                'aria-label': `${t('pages.community.rooms.statusUpdateAriaLabel')} ${resolveTrilingualField(row, 'title', language) ?? row.id}`,
               }}
               onChange={(event) =>
                 void handleRoomStatusChange(row.id, event.target.value as RoomListingStatus)
@@ -300,7 +301,7 @@ export function CommunityPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [canUpdateRoom, updatingRoomId],
+    [canUpdateRoom, language, t, translateEnum, updatingRoomId],
   );
 
   const addRoomButton = (

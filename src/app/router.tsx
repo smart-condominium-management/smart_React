@@ -16,6 +16,7 @@ import { getDefaultHomeRoute } from '../features/auth/authService';
 import { setRememberedDestination } from '../features/auth/rememberedDestination';
 import { useAuth } from '../features/auth/useAuth';
 import { SuperPlaceholderPage } from '../features/super/SuperPlaceholderPage';
+import { useLanguage } from '../i18n';
 import { LoadingState } from '../shared/ui';
 import { AdminLayout } from './AdminLayout';
 import { NotFoundPage } from './NotFoundPage';
@@ -95,6 +96,8 @@ function RequireSuperAdmin() {
 }
 
 export function AppRoutes() {
+  // Subscribe to active language so route elements re-render cleanly when language changes.
+  useLanguage();
   return (
     <Routes>
       <Route path="/login" element={<LoginRoute />} />

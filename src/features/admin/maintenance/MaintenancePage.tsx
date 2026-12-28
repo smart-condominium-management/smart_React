@@ -1,6 +1,6 @@
 import { Box, Chip, Grid, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
 import { useMemo, useState, type SyntheticEvent } from 'react';
-import { t, translateEnum } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import { useAuth } from '../../auth/useAuth';
 import { ApiError, getErrorMessageKey, type AdminReportItem } from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
@@ -35,6 +35,7 @@ const REPORT_TABS: ReadonlyArray<{ value: ReportStatusTab; labelKey: string }> =
 ];
 
 export function MaintenancePage() {
+  const { t, translateEnum } = useLanguage();
   const { user } = useAuth();
   const { showToast } = useToast();
 
@@ -118,7 +119,7 @@ export function MaintenancePage() {
         render: (row) => formatDateTime(row.createdAt),
       },
     ],
-    [],
+    [t, translateEnum],
   );
 
   const handleTabChange = (_event: SyntheticEvent, nextTab: ReportStatusTab) => {

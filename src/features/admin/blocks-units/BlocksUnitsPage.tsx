@@ -3,7 +3,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { Box, Button, Grid, IconButton, Stack, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
-import { t } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import { ApiError, getErrorMessageKey, type AdminBlockItem } from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
 import {
@@ -26,6 +26,7 @@ import {
 import { BlockUnitsDetailPanel } from './BlockUnitsDetailPanel';
 
 export function BlocksUnitsPage() {
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [page, setPage] = useState(1);
@@ -125,7 +126,7 @@ export function BlocksUnitsPage() {
         ),
       },
     ],
-    [canEditDeleteBlock],
+    [canEditDeleteBlock, t],
   );
 
   const handleCreateBlock = async (input: CreateBlockInput) => {

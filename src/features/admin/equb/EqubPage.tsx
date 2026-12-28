@@ -2,7 +2,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { Box, Button, Grid, Typography } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { t, translateEnum } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import {
   ApiError,
   getErrorMessageKey,
@@ -34,6 +34,7 @@ import {
 } from './equbQuery';
 
 export function EqubPage() {
+  const { t, translateEnum } = useLanguage();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
@@ -121,7 +122,7 @@ export function EqubPage() {
           }),
       },
     ],
-    [],
+    [t, translateEnum],
   );
 
   const handleCreateSubmit = async (input: CreateEqubInput) => {

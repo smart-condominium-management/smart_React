@@ -1,7 +1,7 @@
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { Alert, Box, Chip, Grid, Stack, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
-import { t, translateEnum } from '../../../i18n';
+import { useLanguage } from '../../../i18n';
 import { ApiError, getErrorMessageKey, type AnnouncementItem } from '../../../shared/api';
 import { ANNOUNCEMENT_TYPES } from '../../../shared/enums';
 import { formatDateTime } from '../../../shared/format';
@@ -13,6 +13,7 @@ import { containsMockAiMarker, useAnnouncementsQuery } from './announcementsQuer
 const EMERGENCY_TYPE = ANNOUNCEMENT_TYPES[2];
 
 export function AnnouncementsPage() {
+  const { t, translateEnum } = useLanguage();
   const announcementsQuery = useAnnouncementsQuery();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -87,7 +88,7 @@ export function AnnouncementsPage() {
         ),
       },
     ],
-    [],
+    [t, translateEnum],
   );
 
   const errorCode =

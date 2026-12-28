@@ -1,10 +1,17 @@
 import { Typography } from '@mui/material';
-import { t, translateEnum } from '../../../i18n';
+import {
+  t as defaultT,
+  translateEnum as defaultTranslateEnum,
+  type LanguageContextValue,
+} from '../../../i18n';
 import type { AdminPaymentItem } from '../../../shared/api';
 import { formatDateTime, formatMoney } from '../../../shared/format';
 import { StatusChip, type DataTableColumn } from '../../../shared/ui';
 
-export function createPaymentColumns(): readonly DataTableColumn<AdminPaymentItem>[] {
+export function createPaymentColumns(
+  t: LanguageContextValue['t'] = defaultT,
+  translateEnum: LanguageContextValue['translateEnum'] = defaultTranslateEnum,
+): readonly DataTableColumn<AdminPaymentItem>[] {
   return [
     {
       id: 'resident',

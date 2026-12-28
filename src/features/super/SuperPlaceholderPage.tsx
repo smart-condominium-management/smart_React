@@ -1,7 +1,7 @@
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { t, translateEnum } from '../../i18n';
-import { NotAvailable, PageHeader } from '../../shared/ui';
+import { LanguageSwitcher, NotAvailable, PageHeader } from '../../shared/ui';
 import { useAuth } from '../auth/useAuth';
 import { SUPER_ADMIN_ROLE } from '../auth/authService';
 
@@ -19,19 +19,22 @@ export function SuperPlaceholderPage() {
         <PageHeader
           title={t('auth.superTitle')}
           actions={
-            user ? (
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="body2" fontWeight={500}>
-                  {user.fullName}
-                </Typography>
-                <Chip
-                  size="small"
-                  color="primary"
-                  variant="outlined"
-                  label={translateEnum('Role', SUPER_ADMIN_ROLE)}
-                />
-              </Stack>
-            ) : null
+            <Stack direction="row" spacing={1} alignItems="center">
+              <LanguageSwitcher />
+              {user ? (
+                <>
+                  <Typography variant="body2" fontWeight={500}>
+                    {user.fullName}
+                  </Typography>
+                  <Chip
+                    size="small"
+                    color="primary"
+                    variant="outlined"
+                    label={translateEnum('Role', SUPER_ADMIN_ROLE)}
+                  />
+                </>
+              ) : null}
+            </Stack>
           }
         />
         <Stack spacing={2} alignItems="flex-start">
