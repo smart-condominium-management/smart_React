@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../../i18n';
-import { ApiError, getErrorMessageKey } from '../../../shared/api';
+import { ApiError, getErrorDisplayMessage } from '../../../shared/api';
 import { formatPhone, isPositiveMoneyString, normalizeMoneyString } from '../../../shared/format';
 import { useActiveResidentsForLeaderQuery, type CreateIddirInput } from './iddirQuery';
 
@@ -132,7 +132,7 @@ export function CreateIddirDialog({
           <Stack spacing={2}>
             {apiError ? (
               <Alert severity="error" variant="outlined">
-                {t(getErrorMessageKey(apiError.code))}
+                {getErrorDisplayMessage(apiError, t)}
               </Alert>
             ) : null}
 

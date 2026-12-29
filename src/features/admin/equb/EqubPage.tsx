@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useLanguage } from '../../../i18n';
 import {
   ApiError,
+  getErrorDisplayMessage,
   getErrorMessageKey,
   queryKeys,
   type AdminEqubItem,
@@ -139,7 +140,7 @@ export function EqubPage() {
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
       setCreateError(apiErr);
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
     }
   };
 
@@ -168,7 +169,7 @@ export function EqubPage() {
         ]);
       }
       showToast(
-        t(getErrorMessageKey(apiErr.code)),
+        getErrorDisplayMessage(apiErr, t),
         apiErr.code === 'INVALID_STATE' ? 'warning' : 'error',
       );
     } finally {
@@ -196,7 +197,7 @@ export function EqubPage() {
         ]);
       }
       showToast(
-        t(getErrorMessageKey(apiErr.code)),
+        getErrorDisplayMessage(apiErr, t),
         apiErr.code === 'INVALID_STATE' ? 'warning' : 'error',
       );
     }
@@ -220,7 +221,7 @@ export function EqubPage() {
         ]);
       }
       showToast(
-        t(getErrorMessageKey(apiErr.code)),
+        getErrorDisplayMessage(apiErr, t),
         apiErr.code === 'INVALID_STATE' ? 'warning' : 'error',
       );
     }

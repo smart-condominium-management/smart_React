@@ -1,5 +1,7 @@
 export const queryKeys = {
   dashboard: ['admin', 'dashboard'] as const,
+  notifications: ['notifications'] as const,
+  notificationsUnread: ['notifications', 'unread-count'] as const,
   payments: ['admin', 'payments'] as const,
   residents: ['admin', 'residents'] as const,
   announcements: ['admin', 'announcements'] as const,
@@ -10,4 +12,5 @@ export const queryKeys = {
   units: ['admin', 'units'] as const,
   rooms: ['admin', 'rooms'] as const,
   lostFound: ['admin', 'lost-found'] as const,
+  promotions: ['admin', 'promotions'] as const,
 } as const;

@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../../i18n';
-import { ApiError, getErrorMessageKey, type IddirClaimItem } from '../../../shared/api';
+import { ApiError, getErrorDisplayMessage, type IddirClaimItem } from '../../../shared/api';
 import {
   compareMoneyStrings,
   formatMoney,
@@ -113,7 +113,7 @@ export function ApproveClaimDialog({
 
             {apiError ? (
               <Alert severity="error" variant="outlined">
-                {t(getErrorMessageKey(apiError.code))}
+                {getErrorDisplayMessage(apiError, t)}
               </Alert>
             ) : null}
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getLanguage } from '../../../i18n';
 import {
+  AdminPromotionItemSchema,
   apiClient,
   CreatePromotionResponseSchema,
   LostFoundItemSchema,
@@ -8,6 +9,7 @@ import {
   RoomListingItemSchema,
   unwrapList,
   validateBoundary,
+  type AdminPromotionItem,
   type CreatePromotionResponse,
   type LostFoundItem,
   type RoomListingItem,
@@ -142,6 +144,44 @@ export function useLostFoundQuery() {
   });
 }
 
+export async function fetchLostFoundDetail(itemId: string): Promise<LostFoundItem> {
+  const response = await apiClient.get(`/lost-found/${itemId}`);
+  return validateBoundary('GET /lost-found/:id', LostFoundItemSchema, response.data);
+}
+
+export function useLostFoundDetailQuery(itemId: string | null) {
+  return useQuery({
+    queryKey: [...queryKeys.lostFound, 'detail', itemId] as const,
+    queryFn: () => fetchLostFoundDetail(itemId as string),
+    enabled: Boolean(itemId) && isCapabilityEnabled('lostFoundDetail'),
+    refetchOnWindowFocus: true,
+    refetchInterval: COMMUNITY_POLL_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+  });
+}
+
+export function useVerifyLostFoundClaimMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (itemId: string): Promise<LostFoundItem> => {
+      const response = await apiClient.post(`/lost-found/${itemId}/verify-claim`);
+      return validateBoundary(
+        'POST /lost-found/:id/verify-claim',
+        LostFoundItemSchema,
+        response.data,
+      );
+    },
+    onSuccess: async (_updated, itemId) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.lostFound }),
+        queryClient.invalidateQueries({ queryKey: [...queryKeys.lostFound, 'detail', itemId] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
+      ]);
+    },
+  });
+}
+
 export interface UpdateLostFoundStatusVariables {
   itemId: string;
   status: LostFoundStatus;
@@ -167,6 +207,29 @@ export function useUpdateLostFoundStatusMutation() {
   });
 }
 
+export const PROMOTIONS_PAGE_LIMIT = 10;
+
+export async function fetchAdminPromotions(
+  page: number,
+  limit = PROMOTIONS_PAGE_LIMIT,
+): Promise<UnwrappedList<AdminPromotionItem>> {
+  const response = await apiClient.get('/admin/promotions', {
+    params: { page, limit },
+  });
+  return unwrapList(response.data, AdminPromotionItemSchema, 'GET /admin/promotions');
+}
+
+export function useAdminPromotionsQuery(page: number) {
+  return useQuery({
+    queryKey: [...queryKeys.promotions, page, PROMOTIONS_PAGE_LIMIT] as const,
+    queryFn: () => fetchAdminPromotions(page, PROMOTIONS_PAGE_LIMIT),
+    enabled: isCapabilityEnabled('adminPromotionsList'),
+    refetchOnWindowFocus: true,
+    refetchInterval: COMMUNITY_POLL_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+  });
+}
+
 export interface SubmitOfferInput {
   businessName: string;
   contactPhone: string;
@@ -183,7 +246,7 @@ export function useSubmitOfferMutation() {
 
   return useMutation({
     mutationFn: async (input: SubmitOfferInput): Promise<CreatePromotionResponse> => {
-      // Never send condoId from client; CreatePromotionBodySchema defaults scope to PLATFORM.
+      // Never send condoId from client; POST /admin/promotions derives condoId and defaults scope to CONDO.
       const response = await apiClient.post('/admin/promotions', input);
       return validateBoundary(
         'POST /admin/promotions',
@@ -192,7 +255,10 @@ export function useSubmitOfferMutation() {
       );
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.promotions }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
+      ]);
     },
   });
 }

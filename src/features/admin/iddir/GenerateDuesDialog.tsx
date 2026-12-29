@@ -15,7 +15,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../../i18n';
 import {
   ApiError,
-  getErrorMessageKey,
+  getErrorDisplayMessage,
   type AdminIddirItem,
   type GenerateDuesResponse,
 } from '../../../shared/api';
@@ -163,7 +163,7 @@ export function GenerateDuesDialog({
             <Stack spacing={1.5}>
               {apiError ? (
                 <Alert severity="error" variant="outlined">
-                  {t(getErrorMessageKey(apiError.code))}
+                  {getErrorDisplayMessage(apiError, t)}
                 </Alert>
               ) : null}
               <DialogContentText>

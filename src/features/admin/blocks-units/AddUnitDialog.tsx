@@ -14,7 +14,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../../i18n';
 import {
   ApiError,
-  getErrorMessageKey,
+  getErrorDisplayMessage,
   type AdminBlockItem,
   type AdminUnitItem,
 } from '../../../shared/api';
@@ -44,7 +44,7 @@ function resolveUnitErrorText(error: ApiError): string {
   if (error.status === 409 && error.code === 'UNKNOWN_ERROR') {
     return t('pages.blocksUnits.duplicateConflictError');
   }
-  return t(getErrorMessageKey(error.code));
+  return getErrorDisplayMessage(error, t);
 }
 
 export function AddUnitDialog({

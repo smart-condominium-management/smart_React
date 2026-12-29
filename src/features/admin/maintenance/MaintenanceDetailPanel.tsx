@@ -391,6 +391,12 @@ export function MaintenanceDetailPanel({
               label={t('pages.maintenance.aiReasonLabel')}
               value={activeReport.aiReason ?? '—'}
             />
+            {activeReport.aiSuggestion && activeReport.aiSuggestion.trim().length > 0 ? (
+              <DetailRow
+                label={t('pages.maintenance.aiSuggestionLabel')}
+                value={activeReport.aiSuggestion}
+              />
+            ) : null}
           </Stack>
         </Paper>
 

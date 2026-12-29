@@ -2,7 +2,12 @@ import { Box, Chip, Grid, Paper, Stack, Tab, Tabs, Typography } from '@mui/mater
 import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useLanguage } from '../../../i18n';
 import { useAuth } from '../../auth/useAuth';
-import { ApiError, getErrorMessageKey, type AdminReportItem } from '../../../shared/api';
+import {
+  ApiError,
+  getErrorDisplayMessage,
+  getErrorMessageKey,
+  type AdminReportItem,
+} from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
 import type { ReportPriority, ReportStatus } from '../../../shared/enums';
 import { formatDateTime } from '../../../shared/format';
@@ -152,7 +157,7 @@ export function MaintenancePage() {
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
       setMutationError(apiErr);
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
     }
   };
 
@@ -173,7 +178,7 @@ export function MaintenancePage() {
       setAssignConfirmOpen(false);
       const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
       setMutationError(apiErr);
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
     }
   };
 
@@ -182,11 +187,7 @@ export function MaintenancePage() {
     if (!active) {
       return;
     }
-    if (active.status === 'REPORTED') {
-      void runAssignToMe();
-    } else {
-      setAssignConfirmOpen(true);
-    }
+    setAssignConfirmOpen(true);
   };
 
   if (!canListReports) {

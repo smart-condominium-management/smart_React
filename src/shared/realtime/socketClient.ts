@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import { appQueryClient, getAccessToken, queryKeys, refreshSessionSingleFlight } from '../api';
+import { isCapabilityEnabled } from '../capabilities';
 
 export type RealtimeConnectionState = 'connected' | 'reconnecting' | 'offline';
 
@@ -244,6 +245,13 @@ export function connectSessionSocket(accessTokenOverride?: string): void {
       }
     });
   }
+
+  activeSocket.onAny((eventName: string) => {
+    if (!isCapabilityEnabled('notifications') || eventName === 'chat:typing') {
+      return;
+    }
+    void appQueryClient.invalidateQueries({ queryKey: queryKeys.notifications });
+  });
 }
 
 export function reconnectSocketWithToken(newAccessToken: string): void {

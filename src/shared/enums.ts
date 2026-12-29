@@ -200,6 +200,7 @@ export const NOTIFICATION_TYPES = [
   'LOST_FOUND_CREATED',
   'ROOM_LISTING_CREATED',
   'PROMOTION_PUBLISHED',
+  'CHAT_REPLY',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

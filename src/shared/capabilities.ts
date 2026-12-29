@@ -45,10 +45,17 @@ export const CAPABILITIES = {
   promotionsSubmit: true,
   filesUpload: true,
 
-  // Missing or unconfirmed on live server (keep disabled with "Not available yet")
-  notifications: false,
+  // Confirmed on live server / Step 15 backend fixes
+  notifications: true,
+  lostFoundVerify: true, // backend uses POST /lost-found/:id/verify-claim (not /verify)
+  lostFoundDetail: true, // GET /lost-found/:id
+  residentResetPassword: true, // POST /admin/residents/:id/reset-password
+  residentSuspend: true, // POST /admin/residents/:id/suspend
+  adminPromotionsList: true, // GET /admin/promotions
+  condoChat: true, // GET /chat/online confirmed 200 (chat/messages in code)
+
+  // Missing on live server and/or backend-reference (keep disabled with "Not available yet")
   residentCreate: false,
-  residentSuspend: false,
   residentEdit: false,
   blockEditDelete: false,
   unitEditDelete: false,
@@ -62,10 +69,8 @@ export const CAPABILITIES = {
   iddirMarkPaid: false,
   reportReply: false,
   staffListForAssign: false,
-  lostFoundVerify: false,
   editableTranslationsBeforePublish: false,
   condoAdminAuditLog: false,
-  adminPromotionsList: false,
 } as const;
 
 export type CapabilityKey = keyof typeof CAPABILITIES;

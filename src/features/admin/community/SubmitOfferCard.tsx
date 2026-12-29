@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { useState, type FormEvent } from 'react';
 import { t, translateEnum } from '../../../i18n';
-import { ApiError, getErrorMessageKey } from '../../../shared/api';
+import { ApiError, getErrorDisplayMessage } from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
 import {
   LANGUAGES,
@@ -145,7 +145,7 @@ export function SubmitOfferCard() {
     } catch (err) {
       const parsed = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
       setApiError(parsed);
-      showToast(t(getErrorMessageKey(parsed.code)), 'error');
+      showToast(getErrorDisplayMessage(parsed, t), 'error');
     }
   };
 
@@ -191,7 +191,7 @@ export function SubmitOfferCard() {
 
           {apiError ? (
             <Alert severity="error" variant="outlined">
-              {t(getErrorMessageKey(apiError.code))}
+              {getErrorDisplayMessage(apiError, t)}
             </Alert>
           ) : null}
 

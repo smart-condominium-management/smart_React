@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useLanguage } from '../../../i18n';
 import {
   ApiError,
+  getErrorDisplayMessage,
   getErrorMessageKey,
   queryKeys,
   type AdminIddirItem,
@@ -136,7 +137,7 @@ export function IddirPage() {
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
       setCreateError(apiErr);
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
     }
   };
 
@@ -165,7 +166,7 @@ export function IddirPage() {
         ]);
       }
       showToast(
-        t(getErrorMessageKey(apiErr.code)),
+        getErrorDisplayMessage(apiErr, t),
         apiErr.code === 'INVALID_STATE' ? 'warning' : 'error',
       );
     } finally {
@@ -188,7 +189,7 @@ export function IddirPage() {
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
       setDuesError(apiErr);
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
     }
   };
 
@@ -217,11 +218,11 @@ export function IddirPage() {
           queryClient.invalidateQueries({ queryKey: queryKeys.iddir }),
           queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
         ]);
-        showToast(t(getErrorMessageKey(apiErr.code)), 'warning');
+        showToast(getErrorDisplayMessage(apiErr, t), 'warning');
         return;
       }
       setApproveClaimError(apiErr);
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
     }
   };
 

@@ -40,9 +40,17 @@ import {
   resolveActivityRoute,
   useAdminDashboardQuery,
 } from '../features/admin/dashboard/dashboardQuery';
+import {
+  formatNotificationText,
+  NOTIFICATIONS_DROPDOWN_LIMIT,
+  resolveNotificationRoute,
+  useMarkNotificationReadMutation,
+  useNotificationsListQuery,
+  useNotificationsUnreadCountQuery,
+} from '../features/admin/notifications/notificationsQuery';
 import { getPrimaryRole } from '../features/auth/authService';
 import { useAuth } from '../features/auth/useAuth';
-import { t, translateAuditAction, translateEnum } from '../i18n';
+import { useLanguage } from '../i18n';
 import { ApiError, getErrorMessageKey } from '../shared/api';
 import { isCapabilityEnabled } from '../shared/capabilities';
 import { formatDateTime } from '../shared/format';
@@ -54,6 +62,7 @@ import {
   LanguageSwitcher,
   LoadingState,
   NotAvailable,
+  useToast,
 } from '../shared/ui';
 import {
   DESIGN_TOKENS,
@@ -116,6 +125,8 @@ const REALTIME_LABEL_KEYS: Record<RealtimeConnectionState, string> = {
 };
 
 export function AdminLayout() {
+  const { t, translateAuditAction, translateEnum } = useLanguage();
+  const { showToast } = useToast();
   const isDesktop = useMediaQuery(`(min-width:${DESKTOP_MIN_WIDTH_PX}px)`);
   const location = useLocation();
   const navigate = useNavigate();
@@ -124,11 +135,23 @@ export function AdminLayout() {
   const realtimeState = useRealtimeStatus();
   const dashboardQuery = useAdminDashboardQuery();
 
+  const useRealNotifications = isCapabilityEnabled('notifications');
+  const unreadCountQuery = useNotificationsUnreadCountQuery(useRealNotifications);
+  const notificationsDropdownQuery = useNotificationsListQuery(
+    1,
+    NOTIFICATIONS_DROPDOWN_LIMIT,
+    useRealNotifications,
+  );
+  const markReadMutation = useMarkNotificationReadMutation();
+
   const stats = dashboardQuery.data?.stats;
-  const bellBadgeCount = stats
-    ? stats.pendingPayments + stats.pendingResidents + stats.openClaims
-    : 0;
+  const bellBadgeCount = useRealNotifications
+    ? (unreadCountQuery.data ?? 0)
+    : stats
+      ? stats.pendingPayments + stats.pendingResidents + stats.openClaims
+      : 0;
   const recentActivity = dashboardQuery.data?.recentActivity ?? [];
+  const latestNotifications = notificationsDropdownQuery.data?.items ?? [];
   const dotColor =
     realtimeState === 'connected'
       ? 'success.main'
@@ -141,6 +164,22 @@ export function AdminLayout() {
   const [themeAnchor, setThemeAnchor] = useState<HTMLElement | null>(null);
   const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const [markingNotificationId, setMarkingNotificationId] = useState<string | null>(null);
+
+  const handleMarkNotificationRead = async (notificationId: string) => {
+    if (markingNotificationId === notificationId) {
+      return;
+    }
+    setMarkingNotificationId(notificationId);
+    try {
+      await markReadMutation.mutateAsync(notificationId);
+    } catch (err) {
+      const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
+      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+    } finally {
+      setMarkingNotificationId((prev) => (prev === notificationId ? null : prev));
+    }
+  };
 
   const tokens = resolvedMode === 'dark' ? DESIGN_TOKENS.dark : DESIGN_TOKENS.light;
 
@@ -353,6 +392,7 @@ export function AdminLayout() {
               aria-label={t('header.notifications')}
               aria-haspopup="true"
               aria-expanded={Boolean(bellAnchor)}
+              data-testid="notifications-bell-button"
               onClick={(e) => setBellAnchor(e.currentTarget)}
               sx={{
                 bgcolor: 'background.paper',
@@ -371,15 +411,147 @@ export function AdminLayout() {
               onClose={() => setBellAnchor(null)}
               anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
               transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-              PaperProps={{ sx: { mt: 1, width: 360, maxWidth: 'calc(100vw - 24px)' } }}
+              PaperProps={{ sx: { mt: 1, width: 380, maxWidth: 'calc(100vw - 24px)' } }}
             >
-              <Box sx={{ px: 2, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
+              <Box
+                sx={{
+                  px: 2,
+                  py: 1.5,
+                  borderBottom: 1,
+                  borderColor: 'divider',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 1,
+                }}
+              >
                 <Typography variant="subtitle2" fontWeight={700}>
                   {t('header.notifications')}
                 </Typography>
+                {useRealNotifications ? (
+                  <Button
+                    component={RouterLink}
+                    to="/notifications"
+                    size="small"
+                    data-testid="notifications-view-all"
+                    onClick={() => setBellAnchor(null)}
+                  >
+                    {t('header.viewAllNotifications')}
+                  </Button>
+                ) : null}
               </Box>
               <Box sx={{ maxHeight: 380, overflowY: 'auto', p: 1.5 }}>
-                {!isCapabilityEnabled('dashboard') ? (
+                {useRealNotifications ? (
+                  notificationsDropdownQuery.isLoading ? (
+                    <LoadingState />
+                  ) : notificationsDropdownQuery.isError ? (
+                    <ErrorState
+                      message={t(
+                        getErrorMessageKey(
+                          notificationsDropdownQuery.error instanceof ApiError
+                            ? notificationsDropdownQuery.error.code
+                            : null,
+                        ),
+                      )}
+                      onRetry={() => void notificationsDropdownQuery.refetch()}
+                    />
+                  ) : latestNotifications.length === 0 ? (
+                    <EmptyState title={t('header.noNotifications')} />
+                  ) : (
+                    <Stack divider={<Divider flexItem />} spacing={0.5}>
+                      {latestNotifications.map((item) => {
+                        const isUnread = item.readAt === null;
+                        const targetRoute = resolveNotificationRoute(item.type);
+                        const message = formatNotificationText(item, t);
+                        const isMarking = markingNotificationId === item.id;
+
+                        return (
+                          <Box
+                            key={item.id}
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              justifyContent: 'space-between',
+                              gap: 1,
+                              py: 0.75,
+                              px: 0.75,
+                              borderRadius: 1,
+                              bgcolor: isUnread ? 'action.hover' : 'transparent',
+                            }}
+                          >
+                            <Box
+                              component="button"
+                              type="button"
+                              disabled={isMarking || !isUnread}
+                              onClick={() => {
+                                if (isUnread) {
+                                  void handleMarkNotificationRead(item.id);
+                                }
+                              }}
+                              sx={{
+                                flex: 1,
+                                minWidth: 0,
+                                border: 0,
+                                p: 0,
+                                m: 0,
+                                background: 'none',
+                                textAlign: 'left',
+                                color: 'inherit',
+                                font: 'inherit',
+                                cursor: isUnread && !isMarking ? 'pointer' : 'default',
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: 1,
+                              }}
+                            >
+                              <Box
+                                component="span"
+                                aria-label={isUnread ? t('header.unreadIndicator') : undefined}
+                                sx={{
+                                  width: 7,
+                                  height: 7,
+                                  borderRadius: '50%',
+                                  bgcolor: isUnread ? 'primary.main' : 'transparent',
+                                  mt: 0.75,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <Box sx={{ minWidth: 0 }}>
+                                <Typography variant="body2" fontWeight={isUnread ? 600 : 400}>
+                                  {message}
+                                </Typography>
+                                <Typography
+                                  variant="caption"
+                                  color="text.secondary"
+                                  display="block"
+                                  sx={{ whiteSpace: 'nowrap' }}
+                                >
+                                  {formatDateTime(item.createdAt)}
+                                </Typography>
+                              </Box>
+                            </Box>
+                            {targetRoute ? (
+                              <Button
+                                component={RouterLink}
+                                to={targetRoute}
+                                size="small"
+                                onClick={() => {
+                                  if (isUnread) {
+                                    void handleMarkNotificationRead(item.id);
+                                  }
+                                  setBellAnchor(null);
+                                }}
+                                sx={{ flexShrink: 0 }}
+                              >
+                                {t('common.view')}
+                              </Button>
+                            ) : null}
+                          </Box>
+                        );
+                      })}
+                    </Stack>
+                  )
+                ) : !isCapabilityEnabled('dashboard') ? (
                   <NotAvailable
                     title={t('header.notifications')}
                     reason={t('header.notificationsUnavailable')}

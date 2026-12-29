@@ -1,10 +1,14 @@
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
-import { Box, Button, Chip, MenuItem, Select, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, Grid, MenuItem, Select, Stack, Typography } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../../../i18n';
 import {
   ApiError,
+  getErrorDisplayMessage,
   getErrorMessageKey,
+  queryKeys,
+  type AdminPromotionItem,
   type LostFoundItem,
   type RoomListingItem,
 } from '../../../shared/api';
@@ -17,6 +21,7 @@ import {
 } from '../../../shared/enums';
 import { formatDateTime, formatMoney, formatPhone } from '../../../shared/format';
 import {
+  ConfirmDialog,
   DataTable,
   NotAvailable,
   PageHeader,
@@ -27,35 +32,55 @@ import {
 import { AddRoomDialog } from './AddRoomDialog';
 import {
   resolveTrilingualField,
+  useAdminPromotionsQuery,
   useCreateRoomMutation,
   useLostFoundQuery,
   useRoomsQuery,
   useUpdateLostFoundStatusMutation,
   useUpdateRoomStatusMutation,
+  useVerifyLostFoundClaimMutation,
   type CreateRoomInput,
 } from './communityQuery';
+import { LostFoundDetailPanel } from './LostFoundDetailPanel';
 import { SubmitOfferCard } from './SubmitOfferCard';
 
 export function CommunityPage() {
   const { language, t, translateEnum } = useLanguage();
+  const queryClient = useQueryClient();
   const { showToast } = useToast();
 
   const [addRoomOpen, setAddRoomOpen] = useState(false);
   const [addRoomError, setAddRoomError] = useState<ApiError | null>(null);
   const [updatingRoomId, setUpdatingRoomId] = useState<string | null>(null);
   const [updatingLostFoundId, setUpdatingLostFoundId] = useState<string | null>(null);
+  const [selectedLostFoundId, setSelectedLostFoundId] = useState<string | null>(null);
+  const [verifyClaimTarget, setVerifyClaimTarget] = useState<LostFoundItem | null>(null);
+  const [promotionsPage, setPromotionsPage] = useState(1);
 
   const canListLostFound = isCapabilityEnabled('lostFoundList');
   const canUpdateLostFound = isCapabilityEnabled('lostFoundUpdateStatus');
   const canListRooms = isCapabilityEnabled('roomsList');
   const canCreateRoom = isCapabilityEnabled('roomsCreate');
   const canUpdateRoom = isCapabilityEnabled('roomsUpdateStatus');
+  const canListPromotions = isCapabilityEnabled('adminPromotionsList');
 
   const lostFoundQuery = useLostFoundQuery();
   const roomsQuery = useRoomsQuery();
+  const promotionsQuery = useAdminPromotionsQuery(promotionsPage);
   const createRoomMutation = useCreateRoomMutation();
   const updateRoomStatusMutation = useUpdateRoomStatusMutation();
   const updateLostFoundStatusMutation = useUpdateLostFoundStatusMutation();
+  const verifyClaimMutation = useVerifyLostFoundClaimMutation();
+
+  const loadedLostFound = useMemo(
+    () => lostFoundQuery.data?.items ?? [],
+    [lostFoundQuery.data?.items],
+  );
+
+  const selectedLostFound = useMemo(
+    () => loadedLostFound.find((item) => item.id === selectedLostFoundId) ?? null,
+    [loadedLostFound, selectedLostFoundId],
+  );
 
   const handleRoomStatusChange = async (roomId: string, nextStatus: RoomListingStatus) => {
     if (updateRoomStatusMutation.isPending) {
@@ -101,7 +126,28 @@ export function CommunityPage() {
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
       setAddRoomError(apiErr);
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
+    }
+  };
+
+  const handleConfirmVerifyClaim = async () => {
+    if (!verifyClaimTarget || verifyClaimMutation.isPending) {
+      return;
+    }
+    try {
+      await verifyClaimMutation.mutateAsync(verifyClaimTarget.id);
+      setVerifyClaimTarget(null);
+      showToast(t('pages.community.lostFound.verifyClaimSuccess'), 'success');
+    } catch (err) {
+      const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
+      setVerifyClaimTarget(null);
+      if (apiErr.code === 'INVALID_STATE' || apiErr.code === 'NOT_FOUND') {
+        await queryClient.invalidateQueries({ queryKey: queryKeys.lostFound });
+      }
+      showToast(
+        getErrorDisplayMessage(apiErr, t),
+        apiErr.code === 'INVALID_STATE' ? 'warning' : 'error',
+      );
     }
   };
 
@@ -110,6 +156,7 @@ export function CommunityPage() {
       {
         id: 'title',
         label: t('pages.community.lostFound.columns.title'),
+        minWidth: 160,
         render: (row) => {
           const resolvedTitle = resolveTrilingualField(row, 'title', language) ?? '—';
           return (
@@ -190,10 +237,14 @@ export function CommunityPage() {
               ))}
             </Select>
           );
-          return canUpdateLostFound ? (
-            selectEl
-          ) : (
-            <NotAvailable reason={t('common.notAvailableYet')}>{selectEl}</NotAvailable>
+          return (
+            <Box onClick={(event) => event.stopPropagation()}>
+              {canUpdateLostFound ? (
+                selectEl
+              ) : (
+                <NotAvailable reason={t('common.notAvailableYet')}>{selectEl}</NotAvailable>
+              )}
+            </Box>
           );
         },
       },
@@ -304,6 +355,65 @@ export function CommunityPage() {
     [canUpdateRoom, language, t, translateEnum, updatingRoomId],
   );
 
+  const promotionColumns = useMemo<readonly DataTableColumn<AdminPromotionItem>[]>(
+    () => [
+      {
+        id: 'title',
+        label: t('pages.community.offers.columns.title'),
+        minWidth: 180,
+        render: (row) => {
+          const resolvedTitle = resolveTrilingualField(row, 'title', language) ?? '—';
+          return (
+            <Box>
+              <Typography variant="body2" fontWeight={600}>
+                {resolvedTitle}
+              </Typography>
+              {row.businessName ? (
+                <Typography variant="caption" color="text.secondary" display="block">
+                  {row.businessName}
+                </Typography>
+              ) : null}
+            </Box>
+          );
+        },
+      },
+      {
+        id: 'category',
+        label: t('pages.community.offers.columns.category'),
+        noWrap: true,
+        render: (row) => translateEnum('PromotionCategory', row.category),
+      },
+      {
+        id: 'price',
+        label: t('pages.community.offers.columns.price'),
+        noWrap: true,
+        align: 'right',
+        render: (row) => formatMoney(row.price),
+      },
+      {
+        id: 'status',
+        label: t('pages.community.offers.columns.status'),
+        noWrap: true,
+        render: (row) => (
+          <StatusChip status={row.status} label={translateEnum('PromotionStatus', row.status)} />
+        ),
+      },
+      {
+        id: 'expiresAt',
+        label: t('pages.community.offers.columns.expiresAt'),
+        noWrap: true,
+        render: (row) => formatDateTime(row.expiresAt),
+      },
+      {
+        id: 'createdAt',
+        label: t('pages.community.offers.columns.createdAt'),
+        noWrap: true,
+        render: (row) => formatDateTime(row.createdAt),
+      },
+    ],
+    [language, t, translateEnum],
+  );
+
   const addRoomButton = (
     <Button
       variant="contained"
@@ -322,6 +432,8 @@ export function CommunityPage() {
   const lostFoundErrorCode =
     lostFoundQuery.error instanceof ApiError ? lostFoundQuery.error.code : undefined;
   const roomsErrorCode = roomsQuery.error instanceof ApiError ? roomsQuery.error.code : undefined;
+  const promotionsErrorCode =
+    promotionsQuery.error instanceof ApiError ? promotionsQuery.error.code : undefined;
 
   return (
     <Box>
@@ -345,18 +457,31 @@ export function CommunityPage() {
               reason={t('common.notAvailableYet')}
             />
           ) : (
-            <DataTable
-              columns={lostFoundColumns}
-              rows={lostFoundQuery.data?.items ?? []}
-              getRowId={(row) => row.id}
-              loading={lostFoundQuery.isLoading}
-              errorMessage={
-                lostFoundQuery.isError ? t(getErrorMessageKey(lostFoundErrorCode)) : null
-              }
-              onRetry={() => void lostFoundQuery.refetch()}
-              emptyTitle={t('pages.community.lostFound.emptyTitle')}
-              emptyDescription={t('pages.community.lostFound.emptyDescription')}
-            />
+            <Grid container spacing={2.5} alignItems="flex-start">
+              <Grid item xs={12} lg={8}>
+                <DataTable
+                  columns={lostFoundColumns}
+                  rows={loadedLostFound}
+                  getRowId={(row) => row.id}
+                  loading={lostFoundQuery.isLoading}
+                  errorMessage={
+                    lostFoundQuery.isError ? t(getErrorMessageKey(lostFoundErrorCode)) : null
+                  }
+                  onRetry={() => void lostFoundQuery.refetch()}
+                  emptyTitle={t('pages.community.lostFound.emptyTitle')}
+                  emptyDescription={t('pages.community.lostFound.emptyDescription')}
+                  onRowClick={(row) => setSelectedLostFoundId(row.id)}
+                  selectedRowId={selectedLostFound?.id ?? null}
+                />
+              </Grid>
+              <Grid item xs={12} lg={4}>
+                <LostFoundDetailPanel
+                  selectedItem={selectedLostFound}
+                  verifying={verifyClaimMutation.isPending}
+                  onRequestVerifyClaim={(item) => setVerifyClaimTarget(item)}
+                />
+              </Grid>
+            </Grid>
           )}
         </Box>
 
@@ -408,7 +533,42 @@ export function CommunityPage() {
           <Typography variant="h6" fontWeight={700} sx={{ mb: 1.5 }}>
             {t('pages.community.offers.sectionTitle')}
           </Typography>
-          <SubmitOfferCard />
+
+          <Stack spacing={2.5}>
+            <Box>
+              <Typography variant="subtitle1" fontWeight={700}>
+                {t('pages.community.offers.listTitle')}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                {t('pages.community.offers.listSubtitle')}
+              </Typography>
+
+              {!canListPromotions ? (
+                <NotAvailable
+                  title={t('pages.community.offers.listTitle')}
+                  reason={t('common.notAvailableYet')}
+                />
+              ) : (
+                <DataTable
+                  columns={promotionColumns}
+                  rows={promotionsQuery.data?.items ?? []}
+                  getRowId={(row) => row.id}
+                  loading={promotionsQuery.isLoading}
+                  errorMessage={
+                    promotionsQuery.isError ? t(getErrorMessageKey(promotionsErrorCode)) : null
+                  }
+                  onRetry={() => void promotionsQuery.refetch()}
+                  emptyTitle={t('pages.community.offers.emptyListTitle')}
+                  emptyDescription={t('pages.community.offers.emptyListDescription')}
+                  page={promotionsQuery.data?.meta?.page ?? promotionsPage}
+                  totalPages={promotionsQuery.data?.meta?.totalPages ?? 1}
+                  onPageChange={(nextPage) => setPromotionsPage(nextPage)}
+                />
+              )}
+            </Box>
+
+            <SubmitOfferCard />
+          </Stack>
         </Box>
       </Stack>
 
@@ -421,6 +581,25 @@ export function CommunityPage() {
           setAddRoomError(null);
         }}
         onSubmit={(input) => void handleCreateRoom(input)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(verifyClaimTarget)}
+        title={t('pages.community.lostFound.verifyClaimConfirmTitle')}
+        description={t('pages.community.lostFound.verifyClaimConfirmDescription')}
+        confirmLabel={
+          verifyClaimMutation.isPending
+            ? t('pages.community.lostFound.verifyingClaimButton')
+            : t('pages.community.lostFound.verifyClaimButton')
+        }
+        confirmColor="primary"
+        loading={verifyClaimMutation.isPending}
+        onCancel={() => {
+          if (!verifyClaimMutation.isPending) {
+            setVerifyClaimTarget(null);
+          }
+        }}
+        onConfirm={() => void handleConfirmVerifyClaim()}
       />
     </Box>
   );

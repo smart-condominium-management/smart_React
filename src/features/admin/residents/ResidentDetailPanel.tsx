@@ -11,6 +11,8 @@ export interface ResidentDetailPanelProps {
   mutating: boolean;
   onRequestVerify: (resident: AdminResidentItem) => void;
   onRequestReject: (resident: AdminResidentItem) => void;
+  onRequestSuspend: (resident: AdminResidentItem) => void;
+  onRequestResetPassword: (resident: AdminResidentItem) => void;
 }
 
 interface DetailFieldProps {
@@ -36,6 +38,8 @@ export function ResidentDetailPanel({
   mutating,
   onRequestVerify,
   onRequestReject,
+  onRequestSuspend,
+  onRequestResetPassword,
 }: ResidentDetailPanelProps) {
   if (!resident) {
     return (
@@ -51,8 +55,22 @@ export function ResidentDetailPanel({
   const canVerifyOrReject = isCapabilityEnabled('residentsVerify');
   const canShowPhotos = isCapabilityEnabled('residentIdPhotos');
   const canSuspend = isCapabilityEnabled('residentSuspend');
+  const canResetPassword = isCapabilityEnabled('residentResetPassword');
   const isPending = resident.status === PENDING_ACTIVATION_STATUS;
   const isActive = resident.status === ACTIVE_STATUS;
+
+  const resetPasswordButton = (
+    <Button
+      variant="outlined"
+      color="primary"
+      data-testid="resident-reset-password-button"
+      disabled={mutating || !canResetPassword}
+      onClick={() => onRequestResetPassword(resident)}
+      fullWidth
+    >
+      {t('pages.residents.resetPasswordButton')}
+    </Button>
+  );
 
   const verifyButton = (
     <Button
@@ -110,6 +128,10 @@ export function ResidentDetailPanel({
           <DetailField
             label={t('pages.residents.unitFieldLabel')}
             value={formatResidentUnit(resident.unit)}
+          />
+          <DetailField
+            label={t('pages.residents.idReferenceLabel')}
+            value={resident.faydaIdMasked ?? '—'}
           />
           <Box>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
@@ -200,18 +222,34 @@ export function ResidentDetailPanel({
         {isActive ? (
           <>
             <Divider />
-            <Box>
-              <NotAvailable reason={t('common.notAvailableYet')}>
-                <Button
-                  variant="outlined"
-                  color="error"
-                  disabled={!canSuspend || mutating}
-                  fullWidth
-                >
-                  {t('pages.residents.suspendButton')}
-                </Button>
-              </NotAvailable>
-            </Box>
+            <Stack spacing={1.25}>
+              {canResetPassword ? (
+                resetPasswordButton
+              ) : (
+                <NotAvailable reason={t('common.notAvailableYet')}>
+                  {resetPasswordButton}
+                </NotAvailable>
+              )}
+              {(() => {
+                const suspendButton = (
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    data-testid="resident-suspend-button"
+                    disabled={!canSuspend || mutating}
+                    onClick={() => onRequestSuspend(resident)}
+                    fullWidth
+                  >
+                    {t('pages.residents.suspendButton')}
+                  </Button>
+                );
+                return canSuspend ? (
+                  suspendButton
+                ) : (
+                  <NotAvailable reason={t('common.notAvailableYet')}>{suspendButton}</NotAvailable>
+                );
+              })()}
+            </Stack>
           </>
         ) : null}
       </Stack>

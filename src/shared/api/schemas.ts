@@ -14,7 +14,9 @@ import {
   LOST_FOUND_TYPES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  PROMOTION_CATEGORIES,
   PROMOTION_PAYMENT_STATUSES,
+  PROMOTION_SCOPES,
   PROMOTION_STATUSES,
   REPORT_CATEGORIES,
   REPORT_PRIORITIES,
@@ -74,6 +76,16 @@ export const AuthUserSchema = z.object({
   unit: UnitRefSchema.nullable(),
 });
 export type AuthUser = z.infer<typeof AuthUserSchema>;
+
+export const ResetResidentPasswordResponseSchema = z.object({
+  userId: z.string().min(1),
+  fullName: z.string(),
+  phoneNumber: z.string(),
+  tempPassword: z.string().min(1),
+  mustChangePassword: z.boolean(),
+  message: z.string(),
+});
+export type ResetResidentPasswordResponse = z.infer<typeof ResetResidentPasswordResponseSchema>;
 
 export const LoginResponseSchema = z.object({
   accessToken: z.string(),
@@ -148,13 +160,15 @@ export const CashPaymentResponseSchema = z.object({
   method: z.enum(PAYMENT_METHODS),
   approvedAt: z.string().nullable().optional(),
   createdAt: z.string(),
+  allocations: z.array(PaymentAllocationSchema).optional(),
 });
 export type CashPaymentResponse = z.infer<typeof CashPaymentResponseSchema>;
 
 // ---------------------------------------------------------------- Residents (9b)
-// Security rule (Appendix B + C Step 4 update): keep frontIdUrl & backIdUrl for display
-// via blob fetch (never logged or stored in browser storage); whitelist UI-needed fields
-// and strip passwordHash, faydaIdHash, faydaIdEncrypted, createdById, deletedAt at boundary.
+// Security rule (Appendix B + C Step 4 update): keep frontIdUrl & backIdUrl optional
+// for display via blob fetch when present (never logged or stored in browser storage);
+// expose faydaIdMasked as non-sensitive ID reference while stripping passwordHash,
+// faydaIdHash, faydaIdEncrypted, createdById, and deletedAt at boundary.
 export const ResidentUnitSchema = z.object({
   id: z.string().uuid(),
   floorNo: z.number().int(),
@@ -162,7 +176,7 @@ export const ResidentUnitSchema = z.object({
   block: z.object({
     id: z.string().uuid(),
     name: z.string(),
-    floors: z.number().int(),
+    floors: z.number().int().nullable().optional(),
   }),
 });
 
@@ -171,16 +185,17 @@ export const AdminResidentItemSchema = z.object({
   fullName: z.string(),
   phoneNumber: z.string(),
   email: z.string().nullable(),
-  mustChangePassword: z.boolean(),
+  mustChangePassword: z.boolean().optional(),
   roles: z.array(z.enum(ROLES)),
   status: z.enum(USER_STATUSES),
   preferredLanguage: z.enum(LANGUAGES),
+  faydaIdMasked: z.string().nullable().optional(),
   frontIdUrl: z.string().nullable().optional(),
   backIdUrl: z.string().nullable().optional(),
   verifiedAt: z.string().nullable(),
   lastLoginAt: z.string().nullable(),
   createdAt: z.string(),
-  updatedAt: z.string(),
+  updatedAt: z.string().optional(),
   unit: ResidentUnitSchema.nullable(),
 });
 export type AdminResidentItem = z.infer<typeof AdminResidentItemSchema>;
@@ -327,6 +342,7 @@ export const AdminReportItemSchema = z.object({
   aiPriority: z.enum(REPORT_PRIORITIES).nullable().optional(),
   aiConfidence: z.number().nullable().optional(),
   aiReason: z.string().nullable().optional(),
+  aiSuggestion: z.string().nullable().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
   reporter: ReportReporterSchema.nullable().optional(),
@@ -578,8 +594,16 @@ export const LostFoundItemSchema = z.object({
   dateLostFound: z.string(),
   status: z.enum(LOST_FOUND_STATUSES),
   claimedById: z.string().min(1).nullable().optional(),
+  claimedBy: z
+    .object({
+      id: z.string().min(1).optional(),
+      fullName: z.string(),
+    })
+    .nullable()
+    .optional(),
   claimVerified: z.boolean().optional(),
   verifiedById: z.string().min(1).nullable().optional(),
+  proofNote: z.string().nullable().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
   reporter: LostFoundReporterSchema.nullable().optional(),
@@ -593,3 +617,51 @@ export const CreatePromotionResponseSchema = z.object({
   paymentStatus: z.enum(PROMOTION_PAYMENT_STATUSES).optional(),
 });
 export type CreatePromotionResponse = z.infer<typeof CreatePromotionResponseSchema>;
+
+export const AdminPromotionItemSchema = z.object({
+  id: z.string().min(1),
+  scope: z.enum(PROMOTION_SCOPES).optional(),
+  businessName: z.string().optional(),
+  contactPerson: z.string().nullable().optional(),
+  contactPhone: z.string().optional(),
+  category: z.enum(PROMOTION_CATEGORIES),
+  originalLang: z.enum(LANGUAGES),
+  titleAm: z.string().nullable().optional(),
+  titleOm: z.string().nullable().optional(),
+  titleEn: z.string().nullable().optional(),
+  descriptionAm: z.string().nullable().optional(),
+  descriptionOm: z.string().nullable().optional(),
+  descriptionEn: z.string().nullable().optional(),
+  price: z.string(),
+  currency: z.string().optional(),
+  paymentStatus: z.enum(PROMOTION_PAYMENT_STATUSES).optional(),
+  status: z.enum(PROMOTION_STATUSES),
+  rejectionReason: z.string().nullable().optional(),
+  publishedAt: z.string().nullable().optional(),
+  expiresAt: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string().optional(),
+});
+export type AdminPromotionItem = z.infer<typeof AdminPromotionItemSchema>;
+
+// ---------------------------------------------------------------- Notifications (Step 13)
+export const NotificationItemSchema = z.object({
+  id: z.string().min(1),
+  type: z.string().min(1),
+  payload: z.unknown().optional(),
+  readAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type NotificationItem = z.infer<typeof NotificationItemSchema>;
+
+export const NotificationUnreadCountSchema = z.object({
+  unread: z.number().int().min(0),
+});
+export type NotificationUnreadCount = z.infer<typeof NotificationUnreadCountSchema>;
+
+export const MarkAllNotificationsReadResponseSchema = z.object({
+  markedRead: z.number().int().min(0),
+});
+export type MarkAllNotificationsReadResponse = z.infer<
+  typeof MarkAllNotificationsReadResponseSchema
+>;

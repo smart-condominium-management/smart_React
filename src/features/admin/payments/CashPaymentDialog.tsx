@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Divider,
   MenuItem,
   Paper,
   Stack,
@@ -16,7 +17,12 @@ import {
 } from '@mui/material';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t, translateEnum } from '../../../i18n';
-import { ApiError, getErrorMessageKey, type CashPaymentResponse } from '../../../shared/api';
+import {
+  ApiError,
+  getErrorDisplayMessage,
+  getErrorMessageKey,
+  type CashPaymentResponse,
+} from '../../../shared/api';
 import {
   formatMoney,
   formatPhone,
@@ -111,7 +117,7 @@ export function CashPaymentDialog({ open, onClose }: CashPaymentDialogProps) {
         setHighlightedFields(new Set(apiErr.details.map((d) => d.field)));
       }
       setStep('form');
-      showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+      showToast(getErrorDisplayMessage(apiErr, t), 'error');
     }
   };
 
@@ -141,7 +147,7 @@ export function CashPaymentDialog({ open, onClose }: CashPaymentDialogProps) {
 
               {apiError ? (
                 <Alert severity="error" role="alert">
-                  {t(getErrorMessageKey(apiError.code))}
+                  {getErrorDisplayMessage(apiError, t)}
                 </Alert>
               ) : null}
 
@@ -230,7 +236,6 @@ export function CashPaymentDialog({ open, onClose }: CashPaymentDialogProps) {
                   resident: selectedResident?.fullName ?? '—',
                 })}
               </Alert>
-              <Alert severity="warning">{t('pages.payments.cashBalanceNotice')}</Alert>
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2 }}>
@@ -282,7 +287,52 @@ export function CashPaymentDialog({ open, onClose }: CashPaymentDialogProps) {
                 </Stack>
               </Paper>
 
-              <Alert severity="info">{t('pages.payments.cashBalanceNotice')}</Alert>
+              <Divider />
+
+              <Stack spacing={1.25}>
+                <Typography variant="subtitle2" fontWeight={700}>
+                  {t('pages.payments.appliedToTitle')}
+                </Typography>
+                {!cashResult.allocations || cashResult.allocations.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary">
+                    {t('pages.payments.noAllocationsNote')}
+                  </Typography>
+                ) : (
+                  <Stack spacing={1}>
+                    {cashResult.allocations.map((alloc) => (
+                      <Paper
+                        key={alloc.chargeId}
+                        variant="outlined"
+                        sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'background.default' }}
+                      >
+                        <Stack
+                          direction="row"
+                          justifyContent="space-between"
+                          alignItems="center"
+                          spacing={1}
+                        >
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              {t('pages.payments.chargeIdLabel')}
+                            </Typography>
+                            <Typography variant="body2" fontWeight={500} noWrap>
+                              {alloc.chargeId}
+                            </Typography>
+                          </Box>
+                          <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                            <Typography variant="caption" color="text.secondary" display="block">
+                              {t('pages.payments.allocatedAmountLabel')}
+                            </Typography>
+                            <Typography variant="body2" fontWeight={700}>
+                              {formatMoney(alloc.amount)}
+                            </Typography>
+                          </Box>
+                        </Stack>
+                      </Paper>
+                    ))}
+                  </Stack>
+                )}
+              </Stack>
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2 }}>

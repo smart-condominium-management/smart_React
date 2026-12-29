@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../../i18n';
-import { ApiError, getErrorMessageKey, type AdminBlockItem } from '../../../shared/api';
+import { ApiError, getErrorDisplayMessage, type AdminBlockItem } from '../../../shared/api';
 import type { CreateBlockInput } from './blocksUnitsQuery';
 
 export interface AddBlockDialogProps {
@@ -35,7 +35,7 @@ function resolveBlockErrorText(error: ApiError): string {
   if (error.status === 409 && error.code === 'UNKNOWN_ERROR') {
     return t('pages.blocksUnits.duplicateConflictError');
   }
-  return t(getErrorMessageKey(error.code));
+  return getErrorDisplayMessage(error, t);
 }
 
 export function AddBlockDialog({

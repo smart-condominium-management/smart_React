@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t, translateEnum } from '../../../i18n';
-import { ApiError, getErrorMessageKey } from '../../../shared/api';
+import { ApiError, getErrorDisplayMessage } from '../../../shared/api';
 import { LANGUAGES, ROOM_MODELS, type Language, type RoomModel } from '../../../shared/enums';
 import { isPositiveMoneyString, normalizeMoneyString } from '../../../shared/format';
 import { isValidEthiopianPhone, normalizeEthiopianPhone } from '../../auth/phone';
@@ -165,7 +165,7 @@ export function AddRoomDialog({ open, loading, apiError, onCancel, onSubmit }: A
           <Stack spacing={2}>
             {apiError ? (
               <Alert severity="error" variant="outlined">
-                {t(getErrorMessageKey(apiError.code))}
+                {getErrorDisplayMessage(apiError, t)}
               </Alert>
             ) : null}
 

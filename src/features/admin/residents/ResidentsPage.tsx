@@ -1,7 +1,14 @@
 import ClearIcon from '@mui/icons-material/Clear';
+import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import {
+  Alert,
   Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   IconButton,
   InputAdornment,
@@ -13,13 +20,15 @@ import {
   Typography,
 } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState, type SyntheticEvent } from 'react';
+import { useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import { useLanguage } from '../../../i18n';
 import {
   ApiError,
+  getErrorDisplayMessage,
   getErrorMessageKey,
   queryKeys,
   type AdminResidentItem,
+  type ResetResidentPasswordResponse,
 } from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
 import { ROLES, type Role, type UserStatus } from '../../../shared/enums';
@@ -41,7 +50,9 @@ import {
   PENDING_ACTIVATION_STATUS,
   SUSPENDED_STATUS,
   usePendingResidentsTabCount,
+  useResetResidentPasswordMutation,
   useResidentsQuery,
+  useSuspendResidentMutation,
   useVerifyResidentMutation,
 } from './residentsQuery';
 
@@ -74,11 +85,29 @@ export function ResidentsPage() {
   const [verifyTarget, setVerifyTarget] = useState<AdminResidentItem | null>(null);
   const [rejectTarget, setRejectTarget] = useState<AdminResidentItem | null>(null);
   const [rejectError, setRejectError] = useState<ApiError | null>(null);
+  const [suspendTarget, setSuspendTarget] = useState<AdminResidentItem | null>(null);
+  const [resetConfirmTarget, setResetConfirmTarget] = useState<AdminResidentItem | null>(null);
+  const [tempPasswordResult, setTempPasswordResult] =
+    useState<ResetResidentPasswordResponse | null>(null);
+  const [copiedTempPassword, setCopiedTempPassword] = useState(false);
 
   const canListResidents = isCapabilityEnabled('residentsList');
   const residentsQuery = useResidentsQuery(statusTab, page);
   const pendingCountQuery = usePendingResidentsTabCount();
   const verifyMutation = useVerifyResidentMutation();
+  const suspendMutation = useSuspendResidentMutation();
+  const resetPasswordMutation = useResetResidentPasswordMutation();
+
+  const clearTempPasswordResult = () => {
+    setTempPasswordResult(null);
+    setCopiedTempPassword(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      setTempPasswordResult(null);
+    };
+  }, []);
 
   // Only show count on Pending tab, strictly from meta.total (Active/Suspended meta.total includes non-residents).
   const pendingTotal =
@@ -155,6 +184,9 @@ export function ResidentsPage() {
     setStatusTab(nextStatus);
     setPage(1);
     setSelectedResidentId(null);
+    setSuspendTarget(null);
+    setResetConfirmTarget(null);
+    clearTempPasswordResult();
   };
 
   const handleMutationFailure = async (err: unknown, mode: 'verify' | 'reject') => {
@@ -168,7 +200,7 @@ export function ResidentsPage() {
         queryClient.invalidateQueries({ queryKey: queryKeys.residents }),
         queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
       ]);
-      showToast(t('errors.INVALID_STATE'), 'warning');
+      showToast(getErrorDisplayMessage(apiErr, t), 'warning');
       return;
     }
 
@@ -181,7 +213,7 @@ export function ResidentsPage() {
         await queryClient.invalidateQueries({ queryKey: queryKeys.residents });
       }
     }
-    showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+    showToast(getErrorDisplayMessage(apiErr, t), 'error');
   };
 
   const handleConfirmVerify = async () => {
@@ -217,6 +249,67 @@ export function ResidentsPage() {
       showToast(t('pages.residents.rejectSuccess'), 'success');
     } catch (err) {
       await handleMutationFailure(err, 'reject');
+    }
+  };
+
+  const handleConfirmSuspend = async () => {
+    if (!suspendTarget || suspendMutation.isPending) {
+      return;
+    }
+    try {
+      await suspendMutation.mutateAsync(suspendTarget.id);
+      setSuspendTarget(null);
+      setSelectedResidentId(null);
+      showToast(t('pages.residents.suspendSuccess'), 'success');
+    } catch (err) {
+      const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
+      setSuspendTarget(null);
+      if (apiErr.code === 'INVALID_STATE' || apiErr.code === 'NOT_FOUND') {
+        setSelectedResidentId(null);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: queryKeys.residents }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
+        ]);
+      }
+      showToast(
+        getErrorDisplayMessage(apiErr, t),
+        apiErr.code === 'INVALID_STATE' ? 'warning' : 'error',
+      );
+    }
+  };
+
+  const handleConfirmResetPassword = async () => {
+    if (!resetConfirmTarget || resetPasswordMutation.isPending) {
+      return;
+    }
+    try {
+      const result = await resetPasswordMutation.mutateAsync(resetConfirmTarget.id);
+      setResetConfirmTarget(null);
+      setCopiedTempPassword(false);
+      setTempPasswordResult(result);
+    } catch (err) {
+      const apiErr = err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 0);
+      setResetConfirmTarget(null);
+      if (apiErr.code === 'NOT_FOUND' || apiErr.code === 'INVALID_STATE') {
+        setSelectedResidentId(null);
+        await queryClient.invalidateQueries({ queryKey: queryKeys.residents });
+      }
+      showToast(
+        getErrorDisplayMessage(apiErr, t),
+        apiErr.code === 'INVALID_STATE' ? 'warning' : 'error',
+      );
+    }
+  };
+
+  const handleCopyTempPassword = async () => {
+    if (!tempPasswordResult) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(tempPasswordResult.tempPassword);
+      setCopiedTempPassword(true);
+    } catch {
+      // Clipboard API unavailable in restricted contexts; value remains selectable on screen.
     }
   };
 
@@ -317,6 +410,7 @@ export function ResidentsPage() {
             onPageChange={(nextPage) => {
               setPage(nextPage);
               setSelectedResidentId(null);
+              clearTempPasswordResult();
             }}
           />
         </Grid>
@@ -325,12 +419,18 @@ export function ResidentsPage() {
           <Box sx={{ position: { lg: 'sticky' }, top: { lg: 24 } }}>
             <ResidentDetailPanel
               resident={selectedResident}
-              mutating={verifyMutation.isPending}
+              mutating={
+                verifyMutation.isPending ||
+                suspendMutation.isPending ||
+                resetPasswordMutation.isPending
+              }
               onRequestVerify={(resident) => setVerifyTarget(resident)}
               onRequestReject={(resident) => {
                 setRejectError(null);
                 setRejectTarget(resident);
               }}
+              onRequestSuspend={(resident) => setSuspendTarget(resident)}
+              onRequestResetPassword={(resident) => setResetConfirmTarget(resident)}
             />
           </Box>
         </Grid>
@@ -365,6 +465,138 @@ export function ResidentsPage() {
         }}
         onConfirm={(reason) => void handleConfirmReject(reason)}
       />
+
+      <ConfirmDialog
+        open={Boolean(suspendTarget)}
+        title={t('pages.residents.suspendConfirmTitle')}
+        description={
+          suspendTarget
+            ? t('pages.residents.suspendConfirmDescription', {
+                name: suspendTarget.fullName,
+              })
+            : ''
+        }
+        confirmLabel={
+          suspendMutation.isPending
+            ? t('pages.residents.suspendSubmitting')
+            : t('pages.residents.suspendButton')
+        }
+        confirmColor="error"
+        loading={suspendMutation.isPending}
+        onCancel={() => {
+          if (!suspendMutation.isPending) {
+            setSuspendTarget(null);
+          }
+        }}
+        onConfirm={() => void handleConfirmSuspend()}
+      />
+
+      <ConfirmDialog
+        open={Boolean(resetConfirmTarget)}
+        title={t('pages.residents.resetPasswordConfirmTitle')}
+        description={
+          resetConfirmTarget
+            ? t('pages.residents.resetPasswordConfirmDescription', {
+                name: resetConfirmTarget.fullName,
+              })
+            : ''
+        }
+        confirmLabel={
+          resetPasswordMutation.isPending
+            ? t('pages.residents.resetPasswordSubmitting')
+            : t('pages.residents.resetPasswordButton')
+        }
+        confirmColor="primary"
+        loading={resetPasswordMutation.isPending}
+        onCancel={() => {
+          if (!resetPasswordMutation.isPending) {
+            setResetConfirmTarget(null);
+          }
+        }}
+        onConfirm={() => void handleConfirmResetPassword()}
+      />
+
+      <Dialog
+        open={Boolean(tempPasswordResult)}
+        onClose={clearTempPasswordResult}
+        maxWidth="xs"
+        fullWidth
+        aria-labelledby="temp-password-dialog-title"
+      >
+        <DialogTitle id="temp-password-dialog-title" fontWeight={700}>
+          {t('pages.residents.tempPasswordDialogTitle')}
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 0.5 }}>
+            <Alert severity="warning">{t('pages.residents.tempPasswordWarning')}</Alert>
+            {tempPasswordResult ? (
+              <>
+                <Box>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {t('pages.residents.tempPasswordResidentLabel')}
+                  </Typography>
+                  <Typography variant="body2" fontWeight={600}>
+                    {tempPasswordResult.fullName}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {formatPhone(tempPasswordResult.phoneNumber)}
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    display="block"
+                    sx={{ mb: 0.5 }}
+                  >
+                    {t('pages.residents.tempPasswordLabel')}
+                  </Typography>
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 1.5,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 1,
+                    }}
+                  >
+                    <Typography
+                      component="code"
+                      data-testid="temp-password-value"
+                      sx={{
+                        fontFamily: 'monospace',
+                        fontWeight: 700,
+                        fontSize: '1rem',
+                        userSelect: 'all',
+                      }}
+                    >
+                      {tempPasswordResult.tempPassword}
+                    </Typography>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<ContentCopyOutlinedIcon fontSize="small" />}
+                      onClick={() => void handleCopyTempPassword()}
+                    >
+                      {copiedTempPassword
+                        ? t('pages.residents.copiedButton')
+                        : t('pages.residents.copyButton')}
+                    </Button>
+                  </Paper>
+                </Box>
+              </>
+            ) : null}
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button variant="contained" onClick={clearTempPasswordResult}>
+            {t('pages.residents.tempPasswordDoneButton')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

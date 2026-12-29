@@ -19,6 +19,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react';
 import { useLanguage } from '../../../i18n';
 import {
   ApiError,
+  getErrorDisplayMessage,
   getErrorMessageKey,
   queryKeys,
   type AdminPaymentItem,
@@ -125,7 +126,7 @@ export function PaymentsPage() {
         queryClient.invalidateQueries({ queryKey: queryKeys.payments }),
         queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
       ]);
-      showToast(t('errors.INVALID_STATE'), 'warning');
+      showToast(getErrorDisplayMessage(apiErr, t), 'warning');
       return;
     }
 
@@ -138,7 +139,7 @@ export function PaymentsPage() {
         await queryClient.invalidateQueries({ queryKey: queryKeys.payments });
       }
     }
-    showToast(t(getErrorMessageKey(apiErr.code)), 'error');
+    showToast(getErrorDisplayMessage(apiErr, t), 'error');
   };
 
   const handleConfirmApprove = async () => {

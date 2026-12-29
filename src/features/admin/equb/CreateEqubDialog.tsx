@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t, translateEnum } from '../../../i18n';
-import { ApiError, getErrorMessageKey } from '../../../shared/api';
+import { ApiError, getErrorDisplayMessage } from '../../../shared/api';
 import { LANGUAGES, type Language } from '../../../shared/enums';
 import { isPositiveMoneyString, normalizeMoneyString } from '../../../shared/format';
 import type { CreateEqubInput } from './equbQuery';
@@ -154,7 +154,7 @@ export function CreateEqubDialog({
           <Stack spacing={2}>
             {apiError ? (
               <Alert severity="error" variant="outlined">
-                {t(getErrorMessageKey(apiError.code))}
+                {getErrorDisplayMessage(apiError, t)}
               </Alert>
             ) : null}
 

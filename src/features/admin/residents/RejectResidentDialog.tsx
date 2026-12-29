@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../../../i18n';
-import { ApiError, getErrorMessageKey } from '../../../shared/api';
+import { ApiError, getErrorDisplayMessage } from '../../../shared/api';
 
 const MAX_REASON_LENGTH = 500;
 const OTHER_VALUE = 'OTHER';
@@ -102,7 +102,7 @@ export function RejectResidentDialog({
 
             {apiError ? (
               <Alert severity="error" role="alert">
-                {t(getErrorMessageKey(apiError.code))}
+                {getErrorDisplayMessage(apiError, t)}
               </Alert>
             ) : null}
 

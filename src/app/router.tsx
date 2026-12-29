@@ -8,6 +8,7 @@ import { DashboardPage } from '../features/admin/dashboard/DashboardPage';
 import { EqubPage } from '../features/admin/equb/EqubPage';
 import { IddirPage } from '../features/admin/iddir/IddirPage';
 import { MaintenancePage } from '../features/admin/maintenance/MaintenancePage';
+import { NotificationsPage } from '../features/admin/notifications/NotificationsPage';
 import { PaymentsPage } from '../features/admin/payments/PaymentsPage';
 import { ResidentsPage } from '../features/admin/residents/ResidentsPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
@@ -122,6 +123,7 @@ export function AppRoutes() {
               <Route path="/maintenance" element={<MaintenancePage />} />
               <Route path="/community" element={<CommunityPage />} />
               <Route path="/blocks-units" element={<BlocksUnitsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
           </Route>
         </Route>

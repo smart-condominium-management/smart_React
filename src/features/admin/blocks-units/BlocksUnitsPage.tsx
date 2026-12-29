@@ -4,7 +4,12 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { Box, Button, Grid, IconButton, Stack, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../../../i18n';
-import { ApiError, getErrorMessageKey, type AdminBlockItem } from '../../../shared/api';
+import {
+  ApiError,
+  getErrorDisplayMessage,
+  getErrorMessageKey,
+  type AdminBlockItem,
+} from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
 import {
   DataTable,
@@ -145,7 +150,7 @@ export function BlocksUnitsPage() {
       const toastMsg =
         apiErr.status === 409 && apiErr.code === 'UNKNOWN_ERROR'
           ? t('pages.blocksUnits.duplicateConflictError')
-          : t(getErrorMessageKey(apiErr.code));
+          : getErrorDisplayMessage(apiErr, t);
       showToast(toastMsg, 'error');
     }
   };
@@ -166,7 +171,7 @@ export function BlocksUnitsPage() {
       const toastMsg =
         apiErr.status === 409 && apiErr.code === 'UNKNOWN_ERROR'
           ? t('pages.blocksUnits.duplicateConflictError')
-          : t(getErrorMessageKey(apiErr.code));
+          : getErrorDisplayMessage(apiErr, t);
       showToast(toastMsg, 'error');
     }
   };

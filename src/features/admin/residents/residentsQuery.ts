@@ -5,10 +5,12 @@ import {
   apiClient,
   AuthUserSchema,
   queryKeys,
+  ResetResidentPasswordResponseSchema,
   unwrapList,
   validateBoundary,
   type AdminResidentItem,
   type AuthUser,
+  type ResetResidentPasswordResponse,
   type UnwrappedList,
 } from '../../../shared/api';
 import { isCapabilityEnabled } from '../../../shared/capabilities';
@@ -86,6 +88,42 @@ export function useVerifyResidentMutation() {
       const body = decision === 'VERIFY' ? { decision: 'VERIFY' } : { decision: 'REJECT', reason };
       const response = await apiClient.post(`/admin/residents/${residentId}/verify`, body);
       return validateBoundary('POST /admin/residents/:id/verify', AuthUserSchema, response.data);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.residents }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
+      ]);
+    },
+  });
+}
+
+export function useResetResidentPasswordMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    // Returns one-time tempPassword directly to caller; never stored in query cache.
+    mutationFn: async (residentId: string): Promise<ResetResidentPasswordResponse> => {
+      const response = await apiClient.post(`/admin/residents/${residentId}/reset-password`);
+      return validateBoundary(
+        'POST /admin/residents/:id/reset-password',
+        ResetResidentPasswordResponseSchema,
+        response.data,
+      );
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.residents });
+    },
+  });
+}
+
+export function useSuspendResidentMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (residentId: string): Promise<AuthUser> => {
+      const response = await apiClient.post(`/admin/residents/${residentId}/suspend`);
+      return validateBoundary('POST /admin/residents/:id/suspend', AuthUserSchema, response.data);
     },
     onSuccess: async () => {
       await Promise.all([

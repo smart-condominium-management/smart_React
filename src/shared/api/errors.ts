@@ -45,7 +45,6 @@ export function isKnownErrorCode(code: string): code is ErrorCode {
 /**
  * Returns the i18n key for an API error code, falling back safely for
  * unrecognised codes (e.g. upload errors that omit a standard error code).
- * Never surfaces raw server `error.message` to the UI.
  */
 export function getErrorMessageKey(code: string | null | undefined): string {
   if (!code) {
@@ -67,14 +66,39 @@ export class ApiError extends Error {
   public readonly code: string;
   public readonly status: number;
   public readonly details: ApiErrorDetail[];
+  public readonly serverMessage?: string;
 
-  constructor(code: string, status: number, details: ApiErrorDetail[] = []) {
+  constructor(
+    code: string,
+    status: number,
+    details: ApiErrorDetail[] = [],
+    serverMessage?: string,
+  ) {
     super(code);
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
     this.details = details;
+    this.serverMessage = serverMessage;
   }
+}
+
+/**
+ * Returns the display string for an API error. For 409 INVALID_STATE responses
+ * (such as duplicate block/unit conflicts or unallocatable payments), prefers the
+ * server's conflict message when present; all other errors use localized code copy.
+ */
+export function getErrorDisplayMessage(
+  error: ApiError | null | undefined,
+  translate: (key: string) => string,
+): string {
+  if (!error) {
+    return translate(FALLBACK_ERROR_KEY);
+  }
+  if (error.status === 409 && error.code === 'INVALID_STATE' && error.serverMessage?.trim()) {
+    return error.serverMessage.trim();
+  }
+  return translate(getErrorMessageKey(error.code));
 }
 
 export function parseApiError(err: unknown): ApiError {
@@ -95,7 +119,12 @@ export function parseApiError(err: unknown): ApiError {
 
     const parsed = ApiErrorBodySchema.safeParse(err.response.data);
     if (parsed.success) {
-      return new ApiError(parsed.data.error.code, status, parsed.data.error.details ?? []);
+      return new ApiError(
+        parsed.data.error.code,
+        status,
+        parsed.data.error.details ?? [],
+        parsed.data.error.message,
+      );
     }
 
     if (status === 401) {

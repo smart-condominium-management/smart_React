@@ -12,6 +12,7 @@ export {
   FALLBACK_ERROR_KEY,
   NETWORK_ERROR_KEY,
   TIMEOUT_ERROR_KEY,
+  getErrorDisplayMessage,
   getErrorMessageKey,
   isKnownErrorCode,
   parseApiError,
