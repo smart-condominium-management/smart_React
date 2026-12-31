@@ -36,6 +36,13 @@ import { superApi } from "../../api/super.api";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney, formatDate } from "../../utils/format";
 
+function isPubliclyVisible(p) {
+  const approved = (p.status || "").toUpperCase() === "APPROVED";
+  const paid = (p.paymentStatus || "").toUpperCase() === "PAID";
+  const notExpired = p.expiresAt ? new Date(p.expiresAt) > new Date() : true;
+  return approved && paid && notExpired;
+}
+
 export default function PromotionsPage() {
   const { t } = useLanguage();
 
@@ -85,7 +92,7 @@ export default function PromotionsPage() {
       setPromos(extractList(res));
       refreshPendingCount();
     } catch (err) {
-      setError(err.message || t("couldNotLoadPromotions"));
+      setError(err.message || "Could not load promotions.");
     } finally {
       setLoading(false);
     }
@@ -116,13 +123,27 @@ export default function PromotionsPage() {
   }
 
   async function handleMarkPaid(promo) {
+    const id = promo.id || promo;
     try {
-      await superApi.markPromotionPaid(promo.id);
+      await superApi.markPromotionPaid(id);
       notify(t("promotionMarkedPaidMsg"));
       await load();
       window.dispatchEvent(new CustomEvent("platform-activity:refresh"));
     } catch (err) {
       notify(err.message || t("couldNotMarkPaid"), "error");
+    }
+  }
+
+  async function handleApproveAndMarkPaid(promo) {
+    try {
+      await superApi.reviewPromotion(promo.id, { decision: "APPROVE" });
+      await superApi.markPromotionPaid(promo.id);
+      notify("Promotion approved, marked paid, and now public.");
+      setReviewTarget(null);
+      await load();
+      window.dispatchEvent(new CustomEvent("platform-activity:refresh"));
+    } catch (err) {
+      notify(err.message || "Approve & mark paid failed.", "error");
     }
   }
 
@@ -207,17 +228,13 @@ export default function PromotionsPage() {
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Chip size="small"                         label={t((p.category || "other").toLowerCase())} />
+                        <Chip size="small" label={p.category || "OTHER"} />
                       </TableCell>
                       <TableCell>{formatMoney(p.price)}</TableCell>
                       <TableCell>
                         <Chip
                           size="small"
-                          label={
-                            t(
-                              (p.paymentStatus || "UNPAID").toLowerCase()
-                            )
-                          }
+                          label={p.paymentStatus || "UNPAID"}
                           color={
                             p.paymentStatus === "PAID" ? "success" : "warning"
                           }
@@ -227,7 +244,17 @@ export default function PromotionsPage() {
                       </TableCell>
                       <TableCell>{formatDate(p.expiresAt)}</TableCell>
                       <TableCell>
-                        <StatusChip status={p.status} />
+                        <Stack direction="row" spacing={0.5}>
+                          <StatusChip status={p.status} />
+                          {isPubliclyVisible(p) && (
+                            <Chip
+                              size="small"
+                              label="PUBLIC"
+                              color="success"
+                              sx={{ fontWeight: 700 }}
+                            />
+                          )}
+                        </Stack>
                       </TableCell>
                       <TableCell align="right">
                         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
@@ -274,6 +301,7 @@ export default function PromotionsPage() {
         onClose={() => setReviewTarget(null)}
         onApprove={(id) => handleReview(id, "APPROVE")}
         onReject={(id, reason) => handleReview(id, "REJECT", reason)}
+        onApproveAndMarkPaid={(p) => handleApproveAndMarkPaid(p)}
       />
 
       <DetailDialog
@@ -301,15 +329,17 @@ export default function PromotionsPage() {
 
 /* ---------- Review Dialog ---------- */
 
-function ReviewDialog({ promo, onClose, onApprove, onReject }) {
+function ReviewDialog({ promo, onClose, onApprove, onReject, onApproveAndMarkPaid }) {
   const { t } = useLanguage();
   const [reason, setReason] = useState("");
   const [showReject, setShowReject] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (promo) {
       setReason("");
       setShowReject(false);
+      setBusy(false);
     }
   }, [promo]);
 
@@ -348,9 +378,7 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
                 <Typography variant="caption" color="text.secondary">
                   {t("category")}
                 </Typography>
-                <Typography variant="body2">
-                  {t(String(promo.category || "other").toLowerCase())}
-                </Typography>
+                <Typography variant="body2">{promo.category}</Typography>
               </Box>
               <Box>
                 <Typography variant="caption" color="text.secondary">
@@ -369,6 +397,14 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
                 </Typography>
               </Box>
             </Stack>
+            <Box>
+              <Typography variant="caption" color="text.secondary">
+                Payment status
+              </Typography>
+              <Typography variant="body2">
+                {promo.paymentStatus || "UNPAID"}
+              </Typography>
+            </Box>
 
             {showReject && (
               <TextField
@@ -400,9 +436,25 @@ function ReviewDialog({ promo, onClose, onApprove, onReject }) {
               color="success"
               variant="contained"
               startIcon={<CheckCircleOutlineIcon />}
+              disabled={busy}
               onClick={() => onApprove(promo.id)}
             >
               {t("approveAndPublish")}
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await onApproveAndMarkPaid(promo);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Approve & Mark Paid
             </Button>
           </>
         ) : (
@@ -450,28 +502,59 @@ function DetailDialog({ promo, onClose }) {
             <Typography variant="body2" sx={{ mt: 1 }}>
               {promo.descriptionEn || promo.description || "—"}
             </Typography>
-            <Stack direction="row" spacing={2} sx={{ mt: 1 }}>
+            <Stack direction="row" spacing={2} sx={{ mt: 1 }} flexWrap="wrap">
               <Chip
                 size="small"
-                label={`${t("scope")}: ${
-                  promo.scope === "CONDO"
-                    ? t("condoScope")
-                    : promo.scope === "PLATFORM" || !promo.scope
-                      ? t("platform")
-                      : promo.scope
-                }`}
+                label={`${t("scope")}: ${promo.scope || "PLATFORM"}`}
               />
               <Chip
                 size="small"
-                label={`${t("category")}: ${t(
-                  String(promo.category || "other").toLowerCase()
-                )}`}
+                label={`${t("category")}: ${promo.category}`}
               />
               <Chip
                 size="small"
                 label={`${t("price")}: ${formatMoney(promo.price)}`}
               />
+              <Chip
+                size="small"
+                label={`Payment: ${promo.paymentStatus || "UNPAID"}`}
+                color={promo.paymentStatus === "PAID" ? "success" : "warning"}
+              />
             </Stack>
+
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              <strong>Public visibility:</strong>{" "}
+              {isPubliclyVisible(promo)
+                ? "Visible on public page"
+                : "Hidden (needs APPROVED + PAID + not expired)"}
+            </Typography>
+
+            <Box
+              sx={{
+                mt: 2,
+                p: 2,
+                borderRadius: 2,
+                bgcolor: "action.hover",
+              }}
+            >
+              <Typography variant="caption" color="text.secondary">
+                Public preview (what visitors see):
+              </Typography>
+              <Typography
+                variant="subtitle2"
+                fontWeight={700}
+                sx={{ mt: 0.5 }}
+              >
+                {promo.businessName}
+              </Typography>
+              <Typography variant="body2">
+                {promo.titleEn || promo.title}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {promo.descriptionEn || promo.description}
+              </Typography>
+              <Chip size="small" label={promo.category} sx={{ mt: 1 }} />
+            </Box>
           </Stack>
         )}
       </DialogContent>
