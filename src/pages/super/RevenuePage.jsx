@@ -71,6 +71,7 @@ export default function RevenuePage() {
 
   const total =
     revData?.promotionRevenue ??
+    revData?.platformRevenue ??
     revData?.totalPromotionRevenue ??
     revData?.totalRevenue ??
     revData?.revenue ??
@@ -191,14 +192,7 @@ export default function RevenuePage() {
                       </TableCell>
                       <TableCell>{p.titleEn || p.title || "—"}</TableCell>
                       <TableCell>
-                        <Chip
-                          size="small"
-                          label={
-                            p.category
-                              ? t(String(p.category).toLowerCase())
-                              : "—"
-                          }
-                        />
+                        <Chip size="small" label={p.category || "—"} />
                       </TableCell>
                       <TableCell>{formatDateTime(p.expiresAt)}</TableCell>
                       <TableCell align="right">
@@ -212,10 +206,6 @@ export default function RevenuePage() {
           </CardContent>
         </Card>
       )}
-
-      <Alert severity="info" sx={{ mt: 2, borderRadius: 2 }}>
-        {t("revenueInfoNote")}
-      </Alert>
     </Layout>
   );
 }
