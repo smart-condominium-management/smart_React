@@ -129,7 +129,7 @@ export default function Topbar({ title, subtitle, onMenu }) {
                 py: 0.3,
                 fontSize: 12,
                 fontWeight: 700,
-                color: lang === l.code ? "#16191F" : "text.secondary",
+                color: lang === l.code ? "#FFFFFF" : "text.secondary",
                 bgcolor: lang === l.code ? "primary.main" : "transparent",
                 "&:hover": {
                   bgcolor: lang === l.code ? "primary.dark" : "action.selected",
@@ -150,8 +150,8 @@ export default function Topbar({ title, subtitle, onMenu }) {
             px: 1.1,
             py: 0.4,
             borderRadius: 3,
-            bgcolor: "rgba(63, 182, 139, 0.14)",
-            color: "#3FB68B",
+            bgcolor: "rgba(52, 211, 153, 0.14)",
+            color: "#34D399",
             fontSize: 12,
             fontWeight: 700,
           }}
@@ -161,13 +161,13 @@ export default function Topbar({ title, subtitle, onMenu }) {
               width: 8,
               height: 8,
               borderRadius: "50%",
-              bgcolor: "#3FB68B",
-              boxShadow: "0 0 0 0 rgba(63,182,139,0.6)",
+              bgcolor: "#34D399",
+              boxShadow: "0 0 0 0 rgba(52,211,153,0.6)",
               animation: "pulseOnline 1.8s infinite",
               "@keyframes pulseOnline": {
-                "0%": { boxShadow: "0 0 0 0 rgba(63,182,139,0.55)" },
-                "70%": { boxShadow: "0 0 0 8px rgba(63,182,139,0)" },
-                "100%": { boxShadow: "0 0 0 0 rgba(63,182,139,0)" },
+                "0%": { boxShadow: "0 0 0 0 rgba(52,211,153,0.55)" },
+                "70%": { boxShadow: "0 0 0 8px rgba(52,211,153,0)" },
+                "100%": { boxShadow: "0 0 0 0 rgba(52,211,153,0)" },
               },
             }}
           />
@@ -253,7 +253,7 @@ export default function Topbar({ title, subtitle, onMenu }) {
           <Avatar
             sx={{
               bgcolor: "primary.main",
-              color: "#16191F",
+              color: "#FFFFFF",
               fontWeight: 800,
               width: 34,
               height: 34,

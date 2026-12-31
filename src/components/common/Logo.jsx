@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { useLanguage } from "../../context/LanguageContext";
+import { BRAND_COLORS } from "../../theme/theme";
 
 export default function Logo({ size = 34, withWordmark = true, light = false }) {
   const { t } = useLanguage();
@@ -10,20 +11,20 @@ export default function Logo({ size = 34, withWordmark = true, light = false }) 
         sx={{
           width: size,
           height: size,
-          borderRadius: 2,
-          bgcolor: "primary.main",
-          color: "#16191F",
+          borderRadius: "12px",
+          background: BRAND_COLORS.light.logoGradient,
+          color: "#FFFFFF",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           fontWeight: 900,
           fontSize: size * 0.55,
           lineHeight: 1,
-          boxShadow: "0 2px 8px rgba(224,168,46,0.35)",
+          boxShadow: BRAND_COLORS.light.logoGlow,
           flexShrink: 0,
         }}
       >
-        {t("appName").charAt(0)}
+        B
       </Box>
       {withWordmark && (
         <Typography

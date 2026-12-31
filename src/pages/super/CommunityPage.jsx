@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TableRow, TableCell, Typography } from "@mui/material";
+import { Button, TableRow, TableCell, Typography } from "@mui/material";
 import CondoDrilldown from "./CondoDrilldown";
 import StatusChip from "../../components/common/StatusChip";
 import { superApi } from "../../api/super.api";
@@ -18,35 +18,33 @@ export default function CommunityPage() {
   return (
     <div>
       <div style={{ padding: "8px 16px" }}>
-        <button
+        <Button
           onClick={() => setTab("rooms")}
-          style={{
-            marginRight: 8,
-            padding: "6px 12px",
+          variant={tab === "rooms" ? "contained" : "outlined"}
+          sx={{
+            mr: 1,
+            px: 1.5,
+            py: 0.75,
             fontWeight: 700,
-            background: tab === "rooms" ? "#E0A82E" : "transparent",
-            color: tab === "rooms" ? "#16191F" : "inherit",
-            border: "1px solid #E0A82E",
-            borderRadius: 6,
-            cursor: "pointer",
+            color: tab === "rooms" ? "primary.contrastText" : "text.primary",
+            borderColor: "primary.main",
           }}
         >
           Room Listings
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={() => setTab("lostfound")}
-          style={{
-            padding: "6px 12px",
+          variant={tab === "lostfound" ? "contained" : "outlined"}
+          sx={{
+            px: 1.5,
+            py: 0.75,
             fontWeight: 700,
-            background: tab === "lostfound" ? "#E0A82E" : "transparent",
-            color: tab === "lostfound" ? "#16191F" : "inherit",
-            border: "1px solid #E0A82E",
-            borderRadius: 6,
-            cursor: "pointer",
+            color: tab === "lostfound" ? "primary.contrastText" : "text.primary",
+            borderColor: "primary.main",
           }}
         >
           Lost & Found
-        </button>
+        </Button>
       </div>
 
       {tab === "rooms" ? (

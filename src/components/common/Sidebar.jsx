@@ -23,11 +23,15 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import Logo from "./Logo";
 import { BRAND_COLORS } from "../../theme/theme";
+import { useThemeMode } from "../../context/ThemeModeContext";
 import { useLanguage } from "../../context/LanguageContext";
 
 export default function Sidebar({ counts = {}, subtitle, onNavigate }) {
   const location = useLocation();
+  const { mode } = useThemeMode();
   const { t } = useLanguage();
+  const isDark = mode === "dark";
+  const colors = BRAND_COLORS[isDark ? "dark" : "light"];
 
   const NAV = [
     { to: "/super/dashboard", label: t("dashboard"), icon: <DashboardOutlinedIcon /> },
@@ -51,24 +55,24 @@ export default function Sidebar({ counts = {}, subtitle, onNavigate }) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        bgcolor: BRAND_COLORS.charcoal,
-        color: BRAND_COLORS.textLight,
-        borderRight: `1px solid ${BRAND_COLORS.borderDark}`,
+        bgcolor: colors.sidebarBackground,
+        color: isDark ? "#FFFFFF" : "text.primary",
+        borderRight: `1px solid ${colors.sidebarBorder}`,
         flexShrink: 0,
         overflowY: "auto",
       }}
     >
       <Box sx={{ p: 2.2, pb: 1.5 }}>
-        <Logo light />
+        <Logo light={isDark} />
         <Typography
           variant="caption"
-          sx={{ mt: 1.2, display: "block", color: "rgba(255,255,255,0.55)" }}
+          sx={{ mt: 1.2, display: "block", color: colors.sidebarMuted }}
         >
           {subtitle || t("platform")} · {t("superAdmin")}
         </Typography>
       </Box>
 
-      <Divider sx={{ borderColor: BRAND_COLORS.borderDark }} />
+      <Divider sx={{ borderColor: colors.sidebarBorder }} />
 
       <List sx={{ px: 1.1, py: 1.2, flex: 1 }}>
         {NAV.map((item) => {
@@ -85,13 +89,17 @@ export default function Sidebar({ counts = {}, subtitle, onNavigate }) {
                 borderRadius: 2,
                 mb: 0.4,
                 py: 0.9,
-                color: active ? "#16191F" : "rgba(255,255,255,0.82)",
-                bgcolor: active ? "primary.main" : "transparent",
+                color: active ? "#FFFFFF" : colors.sidebarText,
+                background: active ? colors.activeBackground : "transparent",
                 "&:hover": {
-                  bgcolor: active ? "primary.dark" : "rgba(255,255,255,0.06)",
+                  background: active
+                    ? colors.activeBackground
+                    : isDark
+                      ? "rgba(255,255,255,0.06)"
+                      : "action.hover",
                 },
                 "& .MuiListItemIcon-root": {
-                  color: active ? "#16191F" : "rgba(255,255,255,0.72)",
+                  color: active ? "#FFFFFF" : colors.sidebarText,
                   minWidth: 34,
                 },
               }}
@@ -106,8 +114,8 @@ export default function Sidebar({ counts = {}, subtitle, onNavigate }) {
                   badgeContent={badgeCount}
                   sx={{
                     "& .MuiBadge-badge": {
-                      bgcolor: active ? BRAND_COLORS.charcoal : BRAND_COLORS.gold,
-                      color: active ? BRAND_COLORS.gold : BRAND_COLORS.charcoal,
+                      bgcolor: colors.badge,
+                      color: "#FFFFFF",
                       fontWeight: 700,
                     },
                   }}
@@ -119,7 +127,7 @@ export default function Sidebar({ counts = {}, subtitle, onNavigate }) {
       </List>
 
       <Box sx={{ p: 2 }}>
-        <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.45)" }}>
+        <Typography variant="caption" sx={{ color: colors.sidebarMuted }}>
           {t("appName")} · {t("productDescriptorVersion")}
         </Typography>
       </Box>

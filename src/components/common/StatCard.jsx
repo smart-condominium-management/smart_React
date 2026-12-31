@@ -2,7 +2,7 @@ import { Card, CardContent, Typography, Skeleton } from "@mui/material";
 
 export default function StatCard({ label, value, loading = false }) {
   return (
-    <Card sx={{ borderRadius: 2.5 }}>
+    <Card sx={{ borderRadius: "20px" }}>
       <CardContent sx={{ py: 2.2, px: 2.5 }}>
         <Typography
           variant="caption"

@@ -251,7 +251,11 @@ export default function PromotionsPage() {
                               size="small"
                               label="PUBLIC"
                               color="success"
-                              sx={{ fontWeight: 700 }}
+                              sx={{
+                                fontWeight: 700,
+                                bgcolor: "success.main",
+                                color: "#FFFFFF",
+                              }}
                             />
                           )}
                         </Stack>

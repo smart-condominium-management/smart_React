@@ -109,7 +109,7 @@ export default function RevenuePage() {
                 width: 52,
                 height: 52,
                 borderRadius: 2.5,
-                bgcolor: "rgba(224,168,46,0.16)",
+                bgcolor: "action.hover",
                 color: "primary.main",
                 display: "flex",
                 alignItems: "center",

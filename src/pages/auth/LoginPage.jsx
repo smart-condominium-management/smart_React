@@ -81,8 +81,8 @@ export default function LoginPage() {
         overflow: "hidden",
         backgroundImage:
           mode === "dark"
-            ? "radial-gradient(circle at 20% 20%, rgba(224,168,46,0.10), transparent 55%), radial-gradient(circle at 80% 80%, rgba(63,182,139,0.08), transparent 55%)"
-            : "radial-gradient(circle at 20% 20%, rgba(224,168,46,0.12), transparent 55%), radial-gradient(circle at 80% 80%, rgba(63,182,139,0.10), transparent 55%)",
+            ? "radial-gradient(circle at 20% 20%, rgba(139,92,246,0.22), transparent 55%), radial-gradient(circle at 80% 80%, rgba(244,114,182,0.18), transparent 55%)"
+            : "radial-gradient(circle at 20% 20%, rgba(116,52,255,0.18), transparent 55%), radial-gradient(circle at 80% 80%, rgba(248,180,249,0.25), transparent 55%)",
       }}
     >
       {/* Top-right controls: Language + Theme */}
@@ -113,7 +113,7 @@ export default function LoginPage() {
                 py: 0.3,
                 fontSize: 12,
                 fontWeight: 700,
-                color: lang === l.code ? "#16191F" : "text.secondary",
+                color: lang === l.code ? "#FFFFFF" : "text.secondary",
                 bgcolor: lang === l.code ? "primary.main" : "transparent",
                 "&:hover": {
                   bgcolor: lang === l.code ? "primary.dark" : "action.selected",
@@ -171,8 +171,9 @@ export default function LoginPage() {
         <Card
           sx={{
             width: 430,
-            borderRadius: 3.5,
-            boxShadow: 12,
+            bgcolor: "background.paper",
+            borderRadius: "24px",
+            boxShadow: "0 12px 40px rgba(116,52,255,0.25)",
             backdropFilter: "blur(8px)",
             position: "relative",
             zIndex: 2,
@@ -244,6 +245,13 @@ export default function LoginPage() {
                   size="large"
                   fullWidth
                   disabled={submitting}
+                  sx={{
+                    background: "linear-gradient(135deg,#7434FF,#A855F7)",
+                    color: "#FFFFFF",
+                    "&:hover": {
+                      background: "linear-gradient(135deg,#5A1FD6,#7434FF)",
+                    },
+                  }}
                   startIcon={
                     submitting ? (
                       <CircularProgress size={18} color="inherit" />

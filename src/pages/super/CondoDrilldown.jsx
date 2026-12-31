@@ -138,7 +138,7 @@ export default function CondoDrilldown({
             {summaryFields.map((f) => {
               const val = resolveField(summary, f.key, rows.length);
               return (
-                <Card key={f.key} sx={{ borderRadius: 2.5 }}>
+                <Card key={f.key} sx={{ borderRadius: "20px" }}>
                   <CardContent>
                     <Typography variant="caption" color="text.secondary">
                       {f.label}
@@ -161,7 +161,7 @@ export default function CondoDrilldown({
           </Alert>
         )}
 
-        <Card sx={{ borderRadius: 2.5 }}>
+        <Card sx={{ borderRadius: "20px" }}>
           <CardContent>
             <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5 }}>
               {selected.name} — {t(titleKey)}
@@ -224,7 +224,7 @@ export default function CondoDrilldown({
           }}
         >
           {condos.map((c) => (
-            <Card key={c.id} sx={{ borderRadius: 2.5 }}>
+            <Card key={c.id} sx={{ borderRadius: "20px" }}>
               <CardActionArea onClick={() => openCondo(c)}>
                 <CardContent>
                   <Stack direction="row" justifyContent="space-between" alignItems="flex-start">

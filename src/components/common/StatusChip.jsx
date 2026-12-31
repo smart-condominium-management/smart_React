@@ -2,13 +2,13 @@ import { Chip } from "@mui/material";
 import { useLanguage } from "../../context/LanguageContext";
 
 const COLORS = {
-  ACTIVE: { bg: "rgba(63, 182, 139, 0.16)", color: "#3FB68B", dot: "#3FB68B" },
-  APPROVED: { bg: "rgba(63, 182, 139, 0.16)", color: "#3FB68B", dot: "#3FB68B" },
-  PAID: { bg: "rgba(63, 182, 139, 0.16)", color: "#3FB68B", dot: "#3FB68B" },
-  PENDING_REVIEW: { bg: "rgba(224, 168, 46, 0.16)", color: "#E0A82E", dot: "#E0A82E" },
-  PENDING: { bg: "rgba(224, 168, 46, 0.16)", color: "#E0A82E", dot: "#E0A82E" },
-  SUSPENDED: { bg: "rgba(240, 92, 92, 0.16)", color: "#F05C5C", dot: "#F05C5C" },
-  REJECTED: { bg: "rgba(240, 92, 92, 0.16)", color: "#F05C5C", dot: "#F05C5C" },
+  ACTIVE: { bg: "rgba(52,211,153,0.16)", color: "#34D399", dot: "#34D399" },
+  APPROVED: { bg: "rgba(52,211,153,0.16)", color: "#34D399", dot: "#34D399" },
+  PAID: { bg: "rgba(52,211,153,0.16)", color: "#34D399", dot: "#34D399" },
+  PENDING_REVIEW: { bg: "rgba(251,191,36,0.16)", color: "#FBBF24", dot: "#FBBF24" },
+  PENDING: { bg: "rgba(251,191,36,0.16)", color: "#FBBF24", dot: "#FBBF24" },
+  SUSPENDED: { bg: "rgba(248,113,113,0.16)", color: "#F87171", dot: "#F87171" },
+  REJECTED: { bg: "rgba(248,113,113,0.16)", color: "#F87171", dot: "#F87171" },
 };
 
 const STATUS_KEYS = {
@@ -36,9 +36,9 @@ export default function StatusChip({ status }) {
   const { t } = useLanguage();
   const s = String(status || "").trim().toUpperCase();
   const c = COLORS[s] || {
-    bg: "rgba(150,150,150,0.16)",
-    color: "#9AA4B2",
-    dot: "#9AA4B2",
+    bg: "action.hover",
+    color: "text.secondary",
+    dot: "text.secondary",
   };
   const label = STATUS_KEYS[s]
     ? t(STATUS_KEYS[s])
